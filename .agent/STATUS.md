@@ -1,12 +1,12 @@
 # VIACO MVP DEVELOPMENT STATUS
 
-- **PROJECT_PHASE:** Phase 0 — Foundation & Security Core
-- **CURRENT_TASK_ID:** T003
-- **CURRENT_TASK_FILE:** `.agent/backlog/P0_FOUNDATION/T003_outbox_worker_skeleton.md`
+- **PROJECT_PHASE:** Phase 1 — Organization Seed & Staging Import
+- **CURRENT_TASK_ID:** T004
+- **CURRENT_TASK_FILE:** `.agent/backlog/P1_ORG_SEED/T004_org_entities_relations_db.md`
 - **REQUIRED_SKILLS:** `skill-tdd-dotnet.md`, `skill-status-sync.md`
 - **BUILD_STATUS:** GREEN
-- **LAST_VERIFIED_COMMIT:** feat(T002)
-- **LAST_UPDATED_UTC:** 2026-12-01T23:26:00Z
+- **LAST_VERIFIED_COMMIT:** feat(T003)
+- **LAST_UPDATED_UTC:** 2026-12-01T23:27:30Z
 
 ## ACTIVE ENVIRONMENT & STACK
 - Backend: .NET 10.0 SDK (net10.0 Web API Modular Monolith, EF Core, PostgreSQL 16 with RLS, Qdrant, MinIO/Local Blob)
@@ -17,7 +17,7 @@
 ## TASK QUEUE (ALL 22 ATOMIC TASKS)
 - [x] **T001** (`P0_FOUNDATION/T001_repo_docker_setup.md`): Scaffold .NET 9 Modular Monolith solution, Angular 19+ web skeleton, and Docker Compose (PostgreSQL 16, Qdrant, MinIO) with health checks.
 - [x] **T002** (`P0_FOUNDATION/T002_tenant_auth_rls_schema.md`): Implement multi-tenant identity, JWT/Demo-Auth claims extractor (ignoring client tenant/user headers), RBAC/ACL policy guard, and EF Core tenant query filters + PostgreSQL RLS.
-- [ ] **T003** (`P0_FOUNDATION/T003_outbox_worker_skeleton.md`): Create transactional outbox table, domain event envelope, and idempotent background worker with exponential backoff and dead-letter handling.
+- [x] **T003** (`P0_FOUNDATION/T003_outbox_worker_skeleton.md`): Create transactional outbox table, domain event envelope, and idempotent background worker with exponential backoff and dead-letter handling.
 - [ ] **T004** (`P1_ORG_SEED/T004_org_entities_relations_db.md`): Create Organization, Department, Team, Product, Partner, People/Membership, and typed temporal OrgRelations (acyclic REPORTS_TO, MEMBER_OF, MANAGES, OWNS).
 - [ ] **T005** (`P1_ORG_SEED/T005_org_import_staging_diff_api.md`): Implement POST /api/v1/org/imports and GET /api/v1/org/imports/{id}/diff matching strictly on tenant_id + external_key without auto-merging by name.
 - [ ] **T006** (`P1_ORG_SEED/T006_org_publish_and_seed_data.md`): Implement POST /api/v1/org/imports/{id}/publish emitting OrgSeedPublished and load realistic VIACO demo seed data (no unverified mock dates treated as fact).
@@ -42,6 +42,7 @@
 - `T000`: Initialized architecture rules, UI design system, skills, and 22-task backlog.
 - `T001`: Completed .NET Modular Monolith (`Viaco.slnx`, `src/Viaco.Api/`, `src/Viaco.Shared/`, `src/Modules/{Identity,Knowledge,Journey,Management}/{Domain,Application,Infrastructure,Api}`), health check endpoints (`/health`, `/health/live`, `/health/ready` in `src/Viaco.Api/Health/`), Docker Compose (`docker-compose.yml`, `.env.example` for PostgreSQL 16, Qdrant, MinIO), Angular 22 + Tailwind v4 web shell (`web/src/app/`, `web/proxy.conf.json`), `.gitignore`, and TDD test suites (`tests/Viaco.Api.Tests/`, `tests/Modules/*.Tests/`, `web/src/app/**/*.spec.ts`).
 - `T002`: Implemented multi-tenant claims context (`src/Viaco.Shared/Tenancy/`), `ClaimsContextExtractor` & `DemoPersonaDirectory` (`src/Modules/Identity/Application/Auth/`), `TenantUser` (`src/Modules/Identity/Domain/`), `IdentityDbContext` with global `TenantId` query filter + PostgreSQL RLS policy & `TenantRlsConnectionInterceptor` (`src/Modules/Identity/Infrastructure/`), `ViacoAuthenticationHandler` (`src/Modules/Identity/Api/`), `/api/v1/identity/me` & `/api/v1/identity/manager-check`, and TDD security tests (`tests/Modules/Identity.Tests/TenantAuthRlsTests.cs`, `tests/Viaco.Api.Tests/TenantIsolationApiTests.cs`).
+- `T003`: Implemented transactional outbox (`src/Viaco.Shared/Outbox/OutboxContracts.cs`, `OutboxDbContext.cs`, `OutboxProcessor.cs`), background worker (`src/Viaco.Api/Workers/OutboxBackgroundWorker.cs`), host DI wiring (`src/Viaco.Api/Program.cs`), and TDD tests (`tests/Viaco.Api.Tests/OutboxWorkerTests.cs`).
 
 ## KNOWN BLOCKERS / DEMO NOTES
 - Use deterministic Mock/Live adapter toggle (`AiGateway:Mode=Mock|Live`) so client demos run reliably offline or with configured EU/local endpoints.

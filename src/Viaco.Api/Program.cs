@@ -1,12 +1,15 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Viaco.Api.Health;
+using Viaco.Api.Workers;
 using Viaco.Modules.Identity.Api;
 using Viaco.Modules.Journey.Api;
 using Viaco.Modules.Knowledge.Api;
 using Viaco.Modules.Management.Api;
+using Viaco.Shared.Outbox;
 using Viaco.Shared.Tenancy;
 
 namespace Viaco.Api;
@@ -39,6 +42,23 @@ public class Program
             .AddKnowledgeModule()
             .AddJourneyModule()
             .AddManagementModule();
+
+        var usePostgres = builder.Configuration.GetValue("Database:UsePostgres", false);
+        var defaultConn = builder.Configuration.GetConnectionString("DefaultConnection");
+        builder.Services.AddDbContext<OutboxDbContext>(options =>
+        {
+            if (usePostgres && !string.IsNullOrWhiteSpace(defaultConn))
+            {
+                options.UseNpgsql(defaultConn);
+            }
+            else
+            {
+                options.UseInMemoryDatabase("viaco-outbox");
+            }
+        });
+        builder.Services.AddScoped<IOutboxPublisher, EfCoreOutboxPublisher>();
+        builder.Services.AddScoped<OutboxProcessor>();
+        builder.Services.AddHostedService<OutboxBackgroundWorker>();
 
         builder.Services.AddHealthChecks()
             .AddCheck<PostgresHealthCheck>("postgres", tags: ["ready"])
