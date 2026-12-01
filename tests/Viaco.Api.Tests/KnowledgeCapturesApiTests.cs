@@ -111,5 +111,11 @@ public sealed class KnowledgeCapturesApiTests : IClassFixture<WebApplicationFact
         using var confirmDoc = JsonDocument.Parse(await confirmResp.Content.ReadAsStringAsync());
         confirmDoc.RootElement.GetProperty("state").GetString().Should().Be("SUBMITTED");
         confirmDoc.RootElement.GetProperty("audioBlobPurged").GetBoolean().Should().BeTrue();
+
+        var extractResp = await client.PostAsync($"/api/v1/captures/{captureId}/extract", null);
+        extractResp.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var extractDoc = JsonDocument.Parse(await extractResp.Content.ReadAsStringAsync());
+        extractDoc.RootElement.GetProperty("state").GetString().Should().Be("TRIAGED");
+        extractDoc.RootElement.GetProperty("evidenceSpans").GetArrayLength().Should().BeGreaterThan(0);
     }
 }

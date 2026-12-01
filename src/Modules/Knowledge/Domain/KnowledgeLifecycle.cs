@@ -197,10 +197,13 @@ public sealed class KnowledgeProposal : ITenantEntity
     public string? Context { get; private set; }
     public string? RootCause { get; private set; }
     public string? Solution { get; private set; }
+    public string? EvidenceSpansJson { get; private set; }
     public decimal ConfidenceScore { get; private set; }
     public Guid? ApprovedByUserId { get; private set; }
     public DateTimeOffset? ApprovedAtUtc { get; private set; }
     public string? RejectionReason { get; private set; }
+
+    public void SetEvidenceSpansJson(string json) => EvidenceSpansJson = json;
 
     public void TransitionTo(KnowledgeLifecycleState nextState)
     {

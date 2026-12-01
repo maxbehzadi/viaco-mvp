@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Viaco.Modules.Knowledge.Application.Captures;
+using Viaco.Modules.Knowledge.Application.Extraction;
 using Viaco.Modules.Knowledge.Application.Voice;
 using Viaco.Modules.Knowledge.Infrastructure;
 using Viaco.Shared.Tenancy;
@@ -37,10 +38,12 @@ public static class KnowledgeModule
 
         services.AddScoped<IKnowledgeDataStore>(sp => sp.GetRequiredService<KnowledgeDbContext>());
         services.AddSingleton<ISttTranscriptionAdapter, MockSttTranscriptionAdapter>();
+        services.AddSingleton<IKnowledgeExtractionAdapter, MockKnowledgeExtractionAdapter>();
         services.AddScoped<CreateCaptureSessionHandler>();
         services.AddScoped<GetCaptureSessionQueryHandler>();
         services.AddScoped<CreateVoiceUploadIntentHandler>();
         services.AddScoped<ConfirmCaptureTranscriptHandler>();
+        services.AddScoped<ExtractCaptureCandidateHandler>();
 
         return services;
     }
@@ -104,6 +107,22 @@ public static class KnowledgeModule
                 return result is null ? Results.NotFound() : Results.Ok(result);
             }
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        captures.MapPost("/{id:guid}/extract", async (
+            Guid id,
+            ExtractCaptureCandidateHandler handler,
+            CancellationToken ct) =>
+        {
+            try
+            {
+                var result = await handler.HandleAsync(id, ct);
+                return result is null ? Results.NotFound() : Results.Ok(result);
+            }
+            catch (InvalidOperationException ex)
             {
                 return Results.BadRequest(new { error = ex.Message });
             }
