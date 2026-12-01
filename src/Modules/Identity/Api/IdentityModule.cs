@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Viaco.Modules.Identity.Application.Auth;
+using Viaco.Modules.Identity.Application.Org;
+using Viaco.Modules.Identity.Domain.Org;
 using Viaco.Modules.Identity.Infrastructure;
 using Viaco.Shared.Tenancy;
 
@@ -41,6 +43,11 @@ public static class IdentityModule
             }
         });
 
+        services.AddScoped<IOrgDataStore>(sp => sp.GetRequiredService<IdentityDbContext>());
+        services.AddSingleton<OrgRelationGraphValidator>();
+        services.AddScoped<StageOrgImportCommandHandler>();
+        services.AddScoped<GetOrgImportDiffQueryHandler>();
+
         services.AddAuthentication(ViacoAuthenticationHandler.SchemeName)
             .AddScheme<AuthenticationSchemeOptions, ViacoAuthenticationHandler>(
                 ViacoAuthenticationHandler.SchemeName,
@@ -70,6 +77,33 @@ public static class IdentityModule
         {
             guard.EnsureRole(tenantContext, ViacoRoles.PeopleManager);
             return Results.Ok(new { authorized = true, tenantId = tenantContext.TenantId });
+        });
+
+        var orgGroup = endpoints.MapGroup("/api/v1/org").RequireAuthorization();
+
+        orgGroup.MapPost("/imports", async (
+            StageOrgImportRequest request,
+            StageOrgImportCommandHandler handler,
+            CancellationToken ct) =>
+        {
+            var batch = await handler.HandleAsync(request, ct);
+            return Results.Created($"/api/v1/org/imports/{batch.Id}", new
+            {
+                id = batch.Id,
+                tenantId = batch.TenantId,
+                sourceName = batch.SourceName,
+                status = batch.Status.ToString(),
+                createdAtUtc = batch.CreatedAtUtc
+            });
+        });
+
+        orgGroup.MapGet("/imports/{id:guid}/diff", async (
+            Guid id,
+            GetOrgImportDiffQueryHandler handler,
+            CancellationToken ct) =>
+        {
+            var diff = await handler.HandleAsync(id, ct);
+            return diff is null ? Results.NotFound() : Results.Ok(diff);
         });
 
         return endpoints;

@@ -1,12 +1,12 @@
 # VIACO MVP DEVELOPMENT STATUS
 
 - **PROJECT_PHASE:** Phase 1 — Organization Seed & Staging Import
-- **CURRENT_TASK_ID:** T005
-- **CURRENT_TASK_FILE:** `.agent/backlog/P1_ORG_SEED/T005_org_import_staging_diff_api.md`
+- **CURRENT_TASK_ID:** T006
+- **CURRENT_TASK_FILE:** `.agent/backlog/P1_ORG_SEED/T006_org_publish_and_seed_data.md`
 - **REQUIRED_SKILLS:** `skill-tdd-dotnet.md`, `skill-status-sync.md`
 - **BUILD_STATUS:** GREEN
-- **LAST_VERIFIED_COMMIT:** feat(T004)
-- **LAST_UPDATED_UTC:** 2026-12-01T23:28:30Z
+- **LAST_VERIFIED_COMMIT:** feat(T005)
+- **LAST_UPDATED_UTC:** 2026-12-01T23:30:00Z
 
 ## ACTIVE ENVIRONMENT & STACK
 - Backend: .NET 10.0 SDK (net10.0 Web API Modular Monolith, EF Core, PostgreSQL 16 with RLS, Qdrant, MinIO/Local Blob)
@@ -19,7 +19,7 @@
 - [x] **T002** (`P0_FOUNDATION/T002_tenant_auth_rls_schema.md`): Implement multi-tenant identity, JWT/Demo-Auth claims extractor (ignoring client tenant/user headers), RBAC/ACL policy guard, and EF Core tenant query filters + PostgreSQL RLS.
 - [x] **T003** (`P0_FOUNDATION/T003_outbox_worker_skeleton.md`): Create transactional outbox table, domain event envelope, and idempotent background worker with exponential backoff and dead-letter handling.
 - [x] **T004** (`P1_ORG_SEED/T004_org_entities_relations_db.md`): Create Organization, Department, Team, Product, Partner, People/Membership, and typed temporal OrgRelations (acyclic REPORTS_TO, MEMBER_OF, MANAGES, OWNS).
-- [ ] **T005** (`P1_ORG_SEED/T005_org_import_staging_diff_api.md`): Implement POST /api/v1/org/imports and GET /api/v1/org/imports/{id}/diff matching strictly on tenant_id + external_key without auto-merging by name.
+- [x] **T005** (`P1_ORG_SEED/T005_org_import_staging_diff_api.md`): Implement POST /api/v1/org/imports and GET /api/v1/org/imports/{id}/diff matching strictly on tenant_id + external_key without auto-merging by name.
 - [ ] **T006** (`P1_ORG_SEED/T006_org_publish_and_seed_data.md`): Implement POST /api/v1/org/imports/{id}/publish emitting OrgSeedPublished and load realistic VIACO demo seed data (no unverified mock dates treated as fact).
 - [ ] **T007** (`P2_KNOWLEDGE_HUB/T007_capture_session_db_api.md`): Create CaptureSession and KnowledgeProposal entities with idempotent POST /api/v1/captures and lifecycle states (DRAFT -> SUBMITTED -> TRIAGED -> IN_REVIEW -> APPROVED -> PUBLISHED).
 - [ ] **T008** (`P2_KNOWLEDGE_HUB/T008_voice_upload_stt_pipeline.md`): Implement encrypted media upload intent, STT worker (with Mock/Live adapter & consent/retention metadata), and editable transcript endpoint POST /api/v1/captures/{id}/transcript.
@@ -44,6 +44,7 @@
 - `T002`: Implemented multi-tenant claims context (`src/Viaco.Shared/Tenancy/`), `ClaimsContextExtractor` & `DemoPersonaDirectory` (`src/Modules/Identity/Application/Auth/`), `TenantUser` (`src/Modules/Identity/Domain/`), `IdentityDbContext` with global `TenantId` query filter + PostgreSQL RLS policy & `TenantRlsConnectionInterceptor` (`src/Modules/Identity/Infrastructure/`), `ViacoAuthenticationHandler` (`src/Modules/Identity/Api/`), `/api/v1/identity/me` & `/api/v1/identity/manager-check`, and TDD security tests (`tests/Modules/Identity.Tests/TenantAuthRlsTests.cs`, `tests/Viaco.Api.Tests/TenantIsolationApiTests.cs`).
 - `T003`: Implemented transactional outbox (`src/Viaco.Shared/Outbox/OutboxContracts.cs`, `OutboxDbContext.cs`, `OutboxProcessor.cs`), background worker (`src/Viaco.Api/Workers/OutboxBackgroundWorker.cs`), host DI wiring (`src/Viaco.Api/Program.cs`), and TDD tests (`tests/Viaco.Api.Tests/OutboxWorkerTests.cs`).
 - `T004`: Implemented canonical org entities (`Organization`, `Department`, `Team`, `Product`, `Partner`, `Person`, `OrgMembership`), strict canonical temporal `OrgRelation` & acyclic `REPORTS_TO` graph validator (`src/Modules/Identity/Domain/Org/`), EF Core tenant-filtered mappings (`IdentityDbContext.cs`), and TDD tests (`tests/Modules/Identity.Tests/OrgEntitiesRelationsTests.cs`).
+- `T005`: Implemented org import staging & strict `(TenantId, EntityType, ExternalKey)` diff engine (`src/Modules/Identity/Domain/Org/OrgImportBatch.cs`, `src/Modules/Identity/Application/Org/IOrgDataStore.cs`, `OrgImportHandlers.cs`), endpoints `POST /api/v1/org/imports` and `GET /api/v1/org/imports/{id}/diff` (`IdentityModule.cs`), and TDD tests (`tests/Modules/Identity.Tests/OrgImportStagingDiffTests.cs`, `tests/Viaco.Api.Tests/OrgImportApiTests.cs`).
 
 ## KNOWN BLOCKERS / DEMO NOTES
 - Use deterministic Mock/Live adapter toggle (`AiGateway:Mode=Mock|Live`) so client demos run reliably offline or with configured EU/local endpoints.

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Viaco.Modules.Identity.Application.Org;
 using Viaco.Modules.Identity.Domain;
 using Viaco.Modules.Identity.Domain.Org;
 using Viaco.Shared.Tenancy;
@@ -9,7 +10,7 @@ namespace Viaco.Modules.Identity.Infrastructure;
 
 public sealed class IdentityDbContext(
     DbContextOptions<IdentityDbContext> options,
-    ITenantContext tenantContext) : DbContext(options)
+    ITenantContext tenantContext) : DbContext(options), IOrgDataStore
 {
     public DbSet<TenantUser> TenantUsers => Set<TenantUser>();
     public DbSet<Organization> Organizations => Set<Organization>();
@@ -20,6 +21,20 @@ public sealed class IdentityDbContext(
     public DbSet<Person> People => Set<Person>();
     public DbSet<OrgMembership> OrgMemberships => Set<OrgMembership>();
     public DbSet<OrgRelation> OrgRelations => Set<OrgRelation>();
+    public DbSet<OrgImportBatch> OrgImportBatches => Set<OrgImportBatch>();
+
+    IQueryable<TenantUser> IOrgDataStore.TenantUsers => TenantUsers;
+    IQueryable<Organization> IOrgDataStore.Organizations => Organizations;
+    IQueryable<Department> IOrgDataStore.Departments => Departments;
+    IQueryable<Team> IOrgDataStore.Teams => Teams;
+    IQueryable<Product> IOrgDataStore.Products => Products;
+    IQueryable<Partner> IOrgDataStore.Partners => Partners;
+    IQueryable<Person> IOrgDataStore.People => People;
+    IQueryable<OrgMembership> IOrgDataStore.OrgMemberships => OrgMemberships;
+    IQueryable<OrgRelation> IOrgDataStore.OrgRelations => OrgRelations;
+    IQueryable<OrgImportBatch> IOrgDataStore.OrgImportBatches => OrgImportBatches;
+
+    public void AddEntity<TEntity>(TEntity entity) where TEntity : class => Add(entity);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -81,6 +96,17 @@ public sealed class IdentityDbContext(
             entity.Property(r => r.EvidenceSource).HasMaxLength(200).IsRequired();
             entity.HasIndex(r => new { r.TenantId, r.RelationType, r.SourceEntityId, r.TargetEntityId });
             entity.HasQueryFilter(r => r.TenantId == tenantContext.TenantId);
+        });
+
+        modelBuilder.Entity<OrgImportBatch>(entity =>
+        {
+            entity.ToTable("org_import_batches");
+            entity.HasKey(b => b.Id);
+            entity.Property(b => b.TenantId).HasColumnName("tenant_id").IsRequired();
+            entity.Property(b => b.SourceName).HasMaxLength(160).IsRequired();
+            entity.Property(b => b.Status).HasConversion<string>().HasMaxLength(32).IsRequired();
+            entity.Property(b => b.PayloadJson).IsRequired();
+            entity.HasQueryFilter(b => b.TenantId == tenantContext.TenantId);
         });
     }
 
