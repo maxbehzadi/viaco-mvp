@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map, startWith } from 'rxjs';
 import { DemoPersona, DemoPersonaId } from './core/demo/demo-persona.model';
 import { DemoSessionStateService } from './core/demo/demo-session-state.service';
+import { ViacoAiMentorComponent } from './features/mentor/viaco-ai-mentor.component';
 
 interface NavItem {
   label: string;
@@ -13,7 +14,7 @@ interface NavItem {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ViacoAiMentorComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

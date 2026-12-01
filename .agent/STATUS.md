@@ -1,12 +1,12 @@
 # VIACO MVP DEVELOPMENT STATUS
 
-- **PROJECT_PHASE:** Phase 4 — AI Mentor & ACL-Enforced Hybrid RAG (VIACO AI)
-- **CURRENT_TASK_ID:** T019
-- **CURRENT_TASK_FILE:** `.agent/backlog/P4_AI_MENTOR_RAG/T019_ui_right_panel_mentor.md`
-- **REQUIRED_SKILLS:** `skill-tdd-angular.md`, `skill-rag-security.md`, `skill-status-sync.md`
+- **PROJECT_PHASE:** Phase 5 — Management Hub (VIACO Hub)
+- **CURRENT_TASK_ID:** T020
+- **CURRENT_TASK_FILE:** `.agent/backlog/P5_MANAGEMENT_HUB/T020_management_kpi_read_models.md`
+- **REQUIRED_SKILLS:** `skill-tdd-dotnet.md`, `skill-status-sync.md`
 - **BUILD_STATUS:** GREEN
-- **LAST_VERIFIED_COMMIT:** feat(T018)
-- **LAST_UPDATED_UTC:** 2026-12-01T23:49:00Z
+- **LAST_VERIFIED_COMMIT:** feat(T019)
+- **LAST_UPDATED_UTC:** 2026-12-01T23:50:00Z
 
 ## ACTIVE ENVIRONMENT & STACK
 - Backend: .NET 10.0 SDK (net10.0 Web API Modular Monolith, EF Core, PostgreSQL 16 with RLS, Qdrant, MinIO/Local Blob)
@@ -33,7 +33,7 @@
 - [x] **T016** (`P4_AI_MENTOR_RAG/T016_qdrant_hybrid_index_worker.md`): Consume KnowledgeRevisionPublished & SourceDeleted outbox events to maintain Qdrant hybrid index (dense + sparse/BM25) with deterministic point IDs and retry/DLQ.
 - [x] **T017** (`P4_AI_MENTOR_RAG/T017_acl_pre_post_filter_retrieval.md`): Implement pre-retrieval Qdrant tenant+ACL filtering, SQL exact ID / temporal lookup, RRF merge/rerank, and post-retrieval PostgreSQL ACL re-check + source hydration.
 - [x] **T018** (`P4_AI_MENTOR_RAG/T018_mentor_ask_api_citations.md`): Implement POST /api/v1/journey/mentor/ask enforcing step scope + user ACL, anti-prompt-injection, strict citations, 'INSUFFICIENT_EVIDENCE' abstention, and retrieval_audit logging.
-- [ ] **T019** (`P4_AI_MENTOR_RAG/T019_ui_right_panel_mentor.md`): Build right-panel 'VIACO AI' mentor chat widget with clickable 'Quelle:' citation drawer/cards, warnings for superseded facts, and TDD tests.
+- [x] **T019** (`P4_AI_MENTOR_RAG/T019_ui_right_panel_mentor.md`): Build right-panel 'VIACO AI' mentor chat widget with clickable 'Quelle:' citation drawer/cards, warnings for superseded facts, and TDD tests.
 - [ ] **T020** (`P5_MANAGEMENT_HUB/T020_management_kpi_read_models.md`): Build event-driven management read models and GET /api/v1/management/metrics derived strictly from append-only progress_events within manager scope.
 - [ ] **T021** (`P5_MANAGEMENT_HUB/T021_onboarding_list_detail_api.md`): Implement GET /api/v1/management/onboardings, POST /api/v1/journeys/assignments, PUT /api/v1/assignments/{id}/mentor (revoking stale mentor assistant context), and access grants.
 - [ ] **T022** (`P5_MANAGEMENT_HUB/T022_ui_management_hub.md`): Build Angular 'Onboarding Hub' ('Mitarbeiter im Onboarding') table, KPI strip, right-hand employee detail + 7-step checklist + qualitative indicators, and E2E/unit tests.
@@ -58,6 +58,7 @@
 - `T016`: Implemented Qdrant hybrid index contracts & deterministic UUIDv5/dense/sparse vectorizer (`src/Viaco.Shared/Rag/QdrantHybridContracts.cs`), `QdrantHybridIndexOutboxConsumer` enforcing `PUBLISHED` + `ApprovedByUserId` checks and `SourceDeleted` tombstones (`src/Modules/Knowledge/Infrastructure/Rag/QdrantHybridIndexOutboxConsumer.cs`), and TDD tests (`tests/Modules/Knowledge.Tests/QdrantHybridIndexWorkerTests.cs`).
 - `T017`: Implemented 2-stage ACL retrieval (`HybridAclRetrievalService`, `ReciprocalRankFusionMerger` in `src/Modules/Knowledge/Application/Rag/HybridAclRetrievalService.cs`, `IHydratedRagRetriever` in `src/Viaco.Shared/Rag/QdrantHybridContracts.cs`), Stage 1 Qdrant filter + RRF merge + Stage 2 PostgreSQL ACL/status re-check, and TDD tests (`tests/Modules/Knowledge.Tests/AclPrePostFilterRetrievalTests.cs`).
 - `T018`: Implemented `RetrievalAuditLog` (`src/Modules/Journey/Domain/RetrievalAuditLog.cs`), `AskAiMentorHandler` (`Application/Mentor/AskAiMentorHandler.cs`) enforcing step scope, anti-prompt-injection, strict `[rev_id:source_uri:lines]` citations, `INSUFFICIENT_EVIDENCE` abstention & audit logging, `POST /api/v1/journey/mentor/ask` (`JourneyModule.cs`), and TDD tests (`tests/Modules/Journey.Tests/MentorAskApiCitationsTests.cs`, `tests/Viaco.Api.Tests/JourneyApiTests.cs`).
+- `T019`: Implemented right-panel `ViacoAiMentorComponent` & `ViacoAiMentorService` (`web/src/app/features/mentor/`) with clickable `Quelle:` citation drawer, superseded fact warning, `INSUFFICIENT_EVIDENCE` gap notice, embedded in `app.html`/`app.ts`, and Vitest specs (`viaco-ai-mentor.component.spec.ts`).
 
 ## KNOWN BLOCKERS / DEMO NOTES
 - Use deterministic Mock/Live adapter toggle (`AiGateway:Mode=Mock|Live`) so client demos run reliably offline or with configured EU/local endpoints.
