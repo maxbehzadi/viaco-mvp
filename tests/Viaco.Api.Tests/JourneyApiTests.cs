@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
@@ -71,5 +72,23 @@ public sealed class JourneyApiTests : IClassFixture<WebApplicationFactory<Progra
         using var step6Doc = JsonDocument.Parse(await unlockedStep6.Content.ReadAsStringAsync());
         step6Doc.RootElement.GetProperty("product").GetString().Should().Be("VIACO Platform");
         step6Doc.RootElement.GetProperty("codeReferences").GetArrayLength().Should().BeGreaterThan(0);
+
+        // Mentor ask on locked step 7 returns 403 Forbidden
+        var lockedAsk = await client.PostAsJsonAsync("/api/v1/journey/mentor/ask", new
+        {
+            stepKey = "step-7-handoff",
+            question = "Was passiert im Abschluss?"
+        });
+        lockedAsk.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+
+        // Mentor ask on unlocked step returns INSUFFICIENT_EVIDENCE when nothing indexed
+        var unlockedAsk = await client.PostAsJsonAsync("/api/v1/journey/mentor/ask", new
+        {
+            stepKey = "step-1-company",
+            question = "Gibt es Hinweise zur Historie?"
+        });
+        unlockedAsk.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var askDoc = JsonDocument.Parse(await unlockedAsk.Content.ReadAsStringAsync());
+        askDoc.RootElement.GetProperty("status").GetString().Should().Be("INSUFFICIENT_EVIDENCE");
     }
 }

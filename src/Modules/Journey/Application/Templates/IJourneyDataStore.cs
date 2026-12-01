@@ -10,6 +10,7 @@ public interface IJourneyDataStore
     IQueryable<JourneyAssignment> JourneyAssignments { get; }
     IQueryable<ProgressEvent> ProgressEvents { get; }
     IQueryable<MentorContextRevocation> MentorContextRevocations { get; }
+    IQueryable<RetrievalAuditLog> RetrievalAuditLogs { get; }
 
     void AddEntity<TEntity>(TEntity entity) where TEntity : class;
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

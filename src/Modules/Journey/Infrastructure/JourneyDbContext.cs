@@ -15,6 +15,7 @@ public sealed class JourneyDbContext(
     public DbSet<JourneyAssignment> JourneyAssignments => Set<JourneyAssignment>();
     public DbSet<ProgressEvent> ProgressEvents => Set<ProgressEvent>();
     public DbSet<MentorContextRevocation> MentorContextRevocations => Set<MentorContextRevocation>();
+    public DbSet<RetrievalAuditLog> RetrievalAuditLogs => Set<RetrievalAuditLog>();
 
     IQueryable<JourneyTemplate> IJourneyDataStore.JourneyTemplates => JourneyTemplates;
     IQueryable<JourneyStep> IJourneyDataStore.JourneySteps => JourneySteps;
@@ -22,6 +23,7 @@ public sealed class JourneyDbContext(
     IQueryable<JourneyAssignment> IJourneyDataStore.JourneyAssignments => JourneyAssignments;
     IQueryable<ProgressEvent> IJourneyDataStore.ProgressEvents => ProgressEvents;
     IQueryable<MentorContextRevocation> IJourneyDataStore.MentorContextRevocations => MentorContextRevocations;
+    IQueryable<RetrievalAuditLog> IJourneyDataStore.RetrievalAuditLogs => RetrievalAuditLogs;
 
     public void AddEntity<TEntity>(TEntity entity) where TEntity : class => Add(entity);
 
@@ -89,6 +91,16 @@ public sealed class JourneyDbContext(
             entity.HasKey(r => r.Id);
             entity.Property(r => r.TenantId).HasColumnName("tenant_id").IsRequired();
             entity.HasQueryFilter(r => r.TenantId == tenantContext.TenantId);
+        });
+
+        modelBuilder.Entity<RetrievalAuditLog>(entity =>
+        {
+            entity.ToTable("retrieval_audit");
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.TenantId).HasColumnName("tenant_id").IsRequired();
+            entity.Property(a => a.StepKey).HasMaxLength(80).IsRequired();
+            entity.Property(a => a.QueryHash).HasMaxLength(64).IsRequired();
+            entity.HasQueryFilter(a => a.TenantId == tenantContext.TenantId);
         });
     }
 }

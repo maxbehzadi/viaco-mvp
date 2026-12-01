@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Viaco.Modules.Journey.Application.Mentor;
 using Viaco.Modules.Journey.Application.Progress;
 using Viaco.Modules.Journey.Application.Technical;
 using Viaco.Modules.Journey.Application.Templates;
@@ -46,6 +47,8 @@ public static class JourneyModule
         services.AddScoped<GetMyJourneyHandler>();
         services.AddScoped<CompleteJourneyStepHandler>();
         services.AddScoped<GetStep6TechnicalIntroQueryHandler>();
+        services.AddSingleton<IMentorLlmAdapter, MockMentorLlmAdapter>();
+        services.AddScoped<AskAiMentorHandler>();
 
         return services;
     }
@@ -82,6 +85,22 @@ public static class JourneyModule
         {
             var details = await handler.HandleAsync(ct);
             return Results.Ok(details);
+        });
+
+        group.MapPost("/mentor/ask", async (
+            AskMentorRequest request,
+            AskAiMentorHandler handler,
+            CancellationToken ct) =>
+        {
+            try
+            {
+                var response = await handler.HandleAsync(request, ct);
+                return Results.Ok(response);
+            }
+            catch (ArgumentException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
         });
 
         return endpoints;
