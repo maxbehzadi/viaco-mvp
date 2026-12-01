@@ -1,0 +1,95 @@
+<div class="flex min-h-screen bg-[#F6F8F7] text-slate-900">
+  <!-- Left Navigation Sidebar (240px fixed) -->
+  <aside
+    data-testid="viaco-sidebar"
+    class="viaco-sidebar-gradient flex w-[240px] shrink-0 flex-col justify-between p-4 text-white"
+  >
+    <div>
+      <!-- Brand Mark -->
+      <div class="mb-6 flex items-center gap-2.5 px-2 py-1">
+        <span
+          class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#5CB82A] font-bold text-[#0A3622]"
+          aria-hidden="true"
+        >
+          V
+        </span>
+        <div class="leading-tight">
+          <div class="text-lg font-bold tracking-wide text-white">
+            VI<span class="text-[#8CC63F]">A</span>CO
+          </div>
+          <div class="text-[11px] text-white/70">Enterprise Platform</div>
+        </div>
+      </div>
+
+      <!-- Primary Navigation -->
+      <nav aria-label="Hauptnavigation" class="space-y-1.5">
+        @for (item of navItems; track item.route) {
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="bg-[#2E8B3E] text-white shadow-xs"
+            class="block rounded-[10px] px-3 py-2.5 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white"
+          >
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+    </div>
+
+    <!-- Footer Utilities & Demo Role Switcher -->
+    <div class="space-y-3 border-t border-white/15 pt-4">
+      <div class="flex items-center gap-4 px-2 text-xs text-white/75">
+        <span>Hilfe</span>
+        <span>Einstellungen</span>
+      </div>
+
+      <div class="rounded-[10px] border border-white/15 bg-black/15 p-3">
+        <div class="flex items-center gap-2.5">
+          <span
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2E8B3E] text-xs font-semibold text-white"
+          >
+            {{ activePersona().initials }}
+          </span>
+          <div class="min-w-0">
+            <div class="truncate text-sm font-medium text-white">{{ activePersona().name }}</div>
+            <div class="truncate text-[11px] text-white/70">{{ activePersona().roleLabel }}</div>
+          </div>
+        </div>
+
+        <label class="mt-2.5 block text-[10px] uppercase tracking-wider text-white/60">
+          Demo-Rolle wechseln
+          <select
+            class="mt-1 w-full rounded-md border border-white/20 bg-[#052914] px-2 py-1 text-xs text-white"
+            [value]="activePersona().id"
+            (change)="onPersonaChange($event)"
+          >
+            @for (persona of personas; track persona.id) {
+              <option [value]="persona.id">{{ persona.name }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Center Workspace -->
+  <main data-testid="viaco-canvas" class="flex-1 p-6">
+    <div class="mb-4 text-xs font-medium text-slate-500">Overview &gt; VIACO Workspace</div>
+    <router-outlet />
+  </main>
+
+  <!-- Right Contextual Panel (360px fixed) -->
+  <aside
+    data-testid="viaco-context-panel"
+    class="hidden w-[360px] shrink-0 border-l border-[#E2E8E5] bg-white p-5 lg:block"
+  >
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-[#0A3622]">VIACO AI</h2>
+      <span class="rounded-full bg-[#E8F5E9] px-2.5 py-0.5 text-[11px] font-medium text-[#1B5E20]">
+        Kontext-Panel
+      </span>
+    </div>
+    <p class="mt-2 text-xs text-slate-500">
+      Kontextbezogene Assistenz für Journey, Wissenshub und Management Hub.
+    </p>
+  </aside>
+</div>

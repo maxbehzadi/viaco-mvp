@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-viaco-forest: #0a3622;
+  --color-viaco-lime: #8cc63f;
+  --color-viaco-leaf: #5cb82a;
+  --color-viaco-emerald: #2e8b3e;
+  --color-viaco-primary: #0d5c2e;
+  --color-viaco-primary-hover: #094221;
+  --color-viaco-canvas: #f6f8f7;
+  --color-viaco-border: #e2e8e5;
+  --color-viaco-mint: #e8f5e9;
+  --color-viaco-mint-text: #1b5e20;
+}
+
+.viaco-sidebar-gradient {
+  background: linear-gradient(180deg, #06371b 0%, #0a4d26 60%, #052914 100%);
+}

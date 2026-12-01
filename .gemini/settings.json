@@ -1,0 +1,18 @@
+{
+  "model": {
+    "name": "gemini-3-flash-preview",
+    "compressionThreshold": 0.3,
+    "maxSessionTurns": 25,
+    "summarizeToolOutput": {
+      "run_shell_command": {
+        "tokenBudget": 1500
+      }
+    }
+  },
+  "general": {
+    "plan": {
+      "enabled": true,
+      "modelRouting": true
+    }
+  }
+}

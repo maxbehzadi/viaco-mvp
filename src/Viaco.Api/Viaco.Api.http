@@ -1,0 +1,6 @@
+@Viaco.Api_HostAddress = http://localhost:5104
+
+GET {{Viaco.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

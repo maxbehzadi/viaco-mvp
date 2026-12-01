@@ -1,0 +1,3 @@
+Rule: Use Angular Standalone Components, signal(), computed(), and input()/output(). Write unit tests (.spec.ts) for component state transitions (e.g., Stepper lock/unlock, Voice recording timer/transcript edit, KPI filtering) BEFORE implementing the template.
+
+Visual Check: Adhere strictly to .agent/UI_DESIGN_SYSTEM.md hex codes and German UI labels. Include a subtle Demo Role Switcher in the sidebar footer so presenters can switch between Max Behzadi (New Hire), Alex Gruber (Engineer), and Michael Gruber (Manager) during client demos.

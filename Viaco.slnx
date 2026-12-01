@@ -1,0 +1,75 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Viaco.Api/Viaco.Api.csproj" />
+    <Project Path="src/Viaco.Shared/Viaco.Shared.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Identity/" />
+  <Folder Name="/src/Modules/Identity/Api/">
+    <Project Path="src/Modules/Identity/Api/Viaco.Modules.Identity.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Identity/Application/">
+    <Project Path="src/Modules/Identity/Application/Viaco.Modules.Identity.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Identity/Domain/">
+    <Project Path="src/Modules/Identity/Domain/Viaco.Modules.Identity.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Identity/Infrastructure/">
+    <Project Path="src/Modules/Identity/Infrastructure/Viaco.Modules.Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Journey/" />
+  <Folder Name="/src/Modules/Journey/Api/">
+    <Project Path="src/Modules/Journey/Api/Viaco.Modules.Journey.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Journey/Application/">
+    <Project Path="src/Modules/Journey/Application/Viaco.Modules.Journey.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Journey/Domain/">
+    <Project Path="src/Modules/Journey/Domain/Viaco.Modules.Journey.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Journey/Infrastructure/">
+    <Project Path="src/Modules/Journey/Infrastructure/Viaco.Modules.Journey.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Knowledge/" />
+  <Folder Name="/src/Modules/Knowledge/Api/">
+    <Project Path="src/Modules/Knowledge/Api/Viaco.Modules.Knowledge.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Knowledge/Application/">
+    <Project Path="src/Modules/Knowledge/Application/Viaco.Modules.Knowledge.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Knowledge/Domain/">
+    <Project Path="src/Modules/Knowledge/Domain/Viaco.Modules.Knowledge.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Knowledge/Infrastructure/">
+    <Project Path="src/Modules/Knowledge/Infrastructure/Viaco.Modules.Knowledge.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Management/" />
+  <Folder Name="/src/Modules/Management/Api/">
+    <Project Path="src/Modules/Management/Api/Viaco.Modules.Management.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Management/Application/">
+    <Project Path="src/Modules/Management/Application/Viaco.Modules.Management.Application.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Management/Domain/">
+    <Project Path="src/Modules/Management/Domain/Viaco.Modules.Management.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Management/Infrastructure/">
+    <Project Path="src/Modules/Management/Infrastructure/Viaco.Modules.Management.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Viaco.Api.Tests/Viaco.Api.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Modules/" />
+  <Folder Name="/tests/Modules/Identity.Tests/">
+    <Project Path="tests/Modules/Identity.Tests/Viaco.Modules.Identity.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Modules/Journey.Tests/">
+    <Project Path="tests/Modules/Journey.Tests/Viaco.Modules.Journey.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Modules/Knowledge.Tests/">
+    <Project Path="tests/Modules/Knowledge.Tests/Viaco.Modules.Knowledge.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Modules/Management.Tests/">
+    <Project Path="tests/Modules/Management.Tests/Viaco.Modules.Management.Tests.csproj" />
+  </Folder>
+</Solution>
