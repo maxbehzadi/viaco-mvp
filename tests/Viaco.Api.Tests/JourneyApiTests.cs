@@ -55,5 +55,21 @@ public sealed class JourneyApiTests : IClassFixture<WebApplicationFactory<Progra
         using var doc2 = JsonDocument.Parse(await complete2.Content.ReadAsStringAsync());
         doc2.RootElement.GetProperty("completedCount").GetInt32().Should().Be(1);
         doc2.RootElement.GetProperty("unlockedNextStepKey").GetString().Should().Be("step-2-products");
+
+        // Step 6 details must return 403 Forbidden while prerequisites 2..5 are incomplete
+        var lockedStep6 = await client.GetAsync("/api/v1/journey/steps/step-6-technical/details");
+        lockedStep6.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+
+        foreach (var key in new[] { "step-2-products", "step-3-partners", "step-4-culture", "step-5-team-org" })
+        {
+            var resp = await client.PostAsync($"/api/v1/journey/steps/{key}/complete", null);
+            resp.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        var unlockedStep6 = await client.GetAsync("/api/v1/journey/steps/step-6-technical/details");
+        unlockedStep6.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var step6Doc = JsonDocument.Parse(await unlockedStep6.Content.ReadAsStringAsync());
+        step6Doc.RootElement.GetProperty("product").GetString().Should().Be("VIACO Platform");
+        step6Doc.RootElement.GetProperty("codeReferences").GetArrayLength().Should().BeGreaterThan(0);
     }
 }

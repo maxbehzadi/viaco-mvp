@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Viaco.Modules.Journey.Application.Progress;
+using Viaco.Modules.Journey.Application.Technical;
 using Viaco.Modules.Journey.Application.Templates;
 using Viaco.Modules.Journey.Domain;
 using Viaco.Modules.Journey.Infrastructure;
@@ -44,6 +45,7 @@ public static class JourneyModule
         services.AddScoped<AssignJourneyHandler>();
         services.AddScoped<GetMyJourneyHandler>();
         services.AddScoped<CompleteJourneyStepHandler>();
+        services.AddScoped<GetStep6TechnicalIntroQueryHandler>();
 
         return services;
     }
@@ -72,6 +74,14 @@ public static class JourneyModule
             {
                 return Results.BadRequest(new { error = ex.Message });
             }
+        });
+
+        group.MapGet("/steps/step-6-technical/details", async (
+            GetStep6TechnicalIntroQueryHandler handler,
+            CancellationToken ct) =>
+        {
+            var details = await handler.HandleAsync(ct);
+            return Results.Ok(details);
         });
 
         return endpoints;
