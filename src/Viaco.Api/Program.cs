@@ -40,7 +40,7 @@ public class Program
         builder.Services
             .AddIdentityModule(builder.Configuration)
             .AddKnowledgeModule(builder.Configuration)
-            .AddJourneyModule()
+            .AddJourneyModule(builder.Configuration)
             .AddManagementModule();
 
         var usePostgres = builder.Configuration.GetValue("Database:UsePostgres", false);
