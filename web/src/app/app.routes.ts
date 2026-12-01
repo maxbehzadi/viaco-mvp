@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { OnboardingJourneyComponent } from './features/journey/onboarding-journey.component';
 import { KnowledgeHubComponent } from './features/knowledge/knowledge-hub.component';
 import { ModulePlaceholderComponent } from './features/shell/module-placeholder.component';
 
@@ -10,12 +11,7 @@ export const routes: Routes = [
   },
   {
     path: 'journey',
-    component: ModulePlaceholderComponent,
-    data: {
-      badge: 'VIACO Journey',
-      title: 'Onboarding Journey',
-      subtitle: 'Strukturierte 7-Schritte-Einarbeitung mit kontextbezogenem VIACO AI Mentor.',
-    },
+    component: OnboardingJourneyComponent,
   },
   {
     path: 'knowledge',

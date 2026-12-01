@@ -1,12 +1,12 @@
 # VIACO MVP DEVELOPMENT STATUS
 
-- **PROJECT_PHASE:** Phase 3 — Onboarding Journey Engine (VIACO Journey)
-- **CURRENT_TASK_ID:** T015
-- **CURRENT_TASK_FILE:** `.agent/backlog/P3_JOURNEY_ENGINE/T015_ui_journey_7step_stepper.md`
-- **REQUIRED_SKILLS:** `skill-tdd-angular.md`, `skill-status-sync.md`
+- **PROJECT_PHASE:** Phase 4 — AI Mentor & ACL-Enforced Hybrid RAG (VIACO AI)
+- **CURRENT_TASK_ID:** T016
+- **CURRENT_TASK_FILE:** `.agent/backlog/P4_AI_MENTOR_RAG/T016_qdrant_hybrid_index_worker.md`
+- **REQUIRED_SKILLS:** `skill-tdd-dotnet.md`, `skill-rag-security.md`, `skill-status-sync.md`
 - **BUILD_STATUS:** GREEN
-- **LAST_VERIFIED_COMMIT:** feat(T014)
-- **LAST_UPDATED_UTC:** 2026-12-01T23:43:00Z
+- **LAST_VERIFIED_COMMIT:** feat(T015)
+- **LAST_UPDATED_UTC:** 2026-12-01T23:45:00Z
 
 ## ACTIVE ENVIRONMENT & STACK
 - Backend: .NET 10.0 SDK (net10.0 Web API Modular Monolith, EF Core, PostgreSQL 16 with RLS, Qdrant, MinIO/Local Blob)
@@ -29,7 +29,7 @@
 - [x] **T012** (`P3_JOURNEY_ENGINE/T012_journey_template_steps_db.md`): Create JourneyTemplate, JourneyStep (7 steps: Über VIACO, Produkte, Partner, Unternehmenskultur, Team & Organisation, Technische Einführung, Abschluss), and content bindings to approved revisions.
 - [x] **T013** (`P3_JOURNEY_ENGINE/T013_assignment_progress_idempotency.md`): Implement role/team assignment with pinned template_version, prerequisite enforcement, and idempotent POST /api/v1/journey/steps/{key}/complete via append-only progress_events.
 - [x] **T014** (`P3_JOURNEY_ENGINE/T014_technical_step6_code_incidents.md`): Implement Step 6 role-specific sub-sections (Product -> Component -> Feature -> Dependencies -> Historical Bugs -> Code refs with file/commit/line range -> Safe first task).
-- [ ] **T015** (`P3_JOURNEY_ENGINE/T015_ui_journey_7step_stepper.md`): Build Angular Onboarding Journey UI with left stepper, timeline/lesson renderer, 'Als gelesen markieren' + 'Weiter >', and TDD component tests.
+- [x] **T015** (`P3_JOURNEY_ENGINE/T015_ui_journey_7step_stepper.md`): Build Angular Onboarding Journey UI with left stepper, timeline/lesson renderer, 'Als gelesen markieren' + 'Weiter >', and TDD component tests.
 - [ ] **T016** (`P4_AI_MENTOR_RAG/T016_qdrant_hybrid_index_worker.md`): Consume KnowledgeRevisionPublished & SourceDeleted outbox events to maintain Qdrant hybrid index (dense + sparse/BM25) with deterministic point IDs and retry/DLQ.
 - [ ] **T017** (`P4_AI_MENTOR_RAG/T017_acl_pre_post_filter_retrieval.md`): Implement pre-retrieval Qdrant tenant+ACL filtering, SQL exact ID / temporal lookup, RRF merge/rerank, and post-retrieval PostgreSQL ACL re-check + source hydration.
 - [ ] **T018** (`P4_AI_MENTOR_RAG/T018_mentor_ask_api_citations.md`): Implement POST /api/v1/journey/mentor/ask enforcing step scope + user ACL, anti-prompt-injection, strict citations, 'INSUFFICIENT_EVIDENCE' abstention, and retrieval_audit logging.
@@ -54,6 +54,7 @@
 - `T012`: Implemented 7-step `JourneyTemplate`, `JourneyStep`, `JourneyStepContentBinding` enforcing published/tenant revision checks (`src/Modules/Journey/Domain/JourneyTemplateEntities.cs`, `Application/Templates/`, `Infrastructure/JourneyDbContext.cs`, `Api/JourneyModule.cs`), and TDD tests (`tests/Modules/Journey.Tests/JourneyTemplateStepsTests.cs`).
 - `T013`: Implemented shared `JourneyProgressContracts` (`src/Viaco.Shared/Journey/`), `JourneyAssignment` (pinned `PinnedTemplateVersionNo`) & append-only `ProgressEvent` (`Domain/JourneyAssignmentEntities.cs`), prerequisite enforcement & idempotent completion (`Application/Progress/JourneyProgressHandlers.cs`), `GET /api/v1/journey/current` & `POST /api/v1/journey/steps/{key}/complete` (`JourneyModule.cs`), and TDD tests (`tests/Modules/Journey.Tests/AssignmentProgressIdempotencyTests.cs`, `tests/Viaco.Api.Tests/JourneyApiTests.cs`).
 - `T014`: Implemented Step 6 (`Technische Einführung`) role- and ACL-scoped technical intro hierarchy (`Product` -> `Component` -> `Feature` -> `Dependencies` -> `HistoricalBugs` -> `CodeReferences` -> `SafeFirstTask`) enforcing prerequisite lock (`src/Modules/Journey/Application/Technical/TechnicalStep6Handlers.cs`), `GET /api/v1/journey/steps/step-6-technical/details` (`JourneyModule.cs`), and TDD tests (`tests/Modules/Journey.Tests/TechnicalStep6CodeIncidentsTests.cs`, `tests/Viaco.Api.Tests/JourneyApiTests.cs`).
+- `T015`: Implemented Angular 7-step Onboarding Journey UI (`web/src/app/features/journey/onboarding-journey.component.ts`, `journey.service.ts`), `/journey` route wiring (`web/src/app/app.routes.ts`), locked step guard, Step 6 code reference renderer, and Vitest specs (`web/src/app/features/journey/onboarding-journey.component.spec.ts`).
 
 ## KNOWN BLOCKERS / DEMO NOTES
 - Use deterministic Mock/Live adapter toggle (`AiGateway:Mode=Mock|Live`) so client demos run reliably offline or with configured EU/local endpoints.
