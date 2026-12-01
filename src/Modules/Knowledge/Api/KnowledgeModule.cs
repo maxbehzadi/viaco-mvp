@@ -9,7 +9,10 @@ using Viaco.Modules.Knowledge.Application.Extraction;
 using Viaco.Modules.Knowledge.Application.Review;
 using Viaco.Modules.Knowledge.Application.Voice;
 using Viaco.Modules.Knowledge.Infrastructure;
+using Viaco.Modules.Knowledge.Infrastructure.Rag;
 using Viaco.Shared.Knowledge;
+using Viaco.Shared.Outbox;
+using Viaco.Shared.Rag;
 using Viaco.Shared.Tenancy;
 
 namespace Viaco.Modules.Knowledge.Api;
@@ -40,6 +43,8 @@ public static class KnowledgeModule
 
         services.AddScoped<IKnowledgeDataStore>(sp => sp.GetRequiredService<KnowledgeDbContext>());
         services.AddScoped<IPublishedKnowledgeReadStore, PublishedKnowledgeReadStore>();
+        services.AddSingleton<IQdrantHybridIndexClient, InMemoryQdrantHybridIndexClient>();
+        services.AddScoped<IOutboxConsumer, QdrantHybridIndexOutboxConsumer>();
         services.AddSingleton<ISttTranscriptionAdapter, MockSttTranscriptionAdapter>();
         services.AddSingleton<IKnowledgeExtractionAdapter, MockKnowledgeExtractionAdapter>();
         services.AddScoped<CreateCaptureSessionHandler>();
