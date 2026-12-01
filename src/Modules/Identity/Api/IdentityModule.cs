@@ -47,6 +47,8 @@ public static class IdentityModule
         services.AddSingleton<OrgRelationGraphValidator>();
         services.AddScoped<StageOrgImportCommandHandler>();
         services.AddScoped<GetOrgImportDiffQueryHandler>();
+        services.AddScoped<PublishOrgImportCommandHandler>();
+        services.AddScoped<ViacoDemoOrgSeeder>();
 
         services.AddAuthentication(ViacoAuthenticationHandler.SchemeName)
             .AddScheme<AuthenticationSchemeOptions, ViacoAuthenticationHandler>(
@@ -104,6 +106,34 @@ public static class IdentityModule
         {
             var diff = await handler.HandleAsync(id, ct);
             return diff is null ? Results.NotFound() : Results.Ok(diff);
+        });
+
+        orgGroup.MapPost("/imports/{id:guid}/publish", async (
+            Guid id,
+            PublishOrgImportCommandHandler handler,
+            CancellationToken ct) =>
+        {
+            try
+            {
+                var result = await handler.HandleAsync(id, ct);
+                return result is null ? Results.NotFound() : Results.Ok(result);
+            }
+            catch (OrgBatchAlreadyPublishedException ex)
+            {
+                return Results.Conflict(new { error = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        orgGroup.MapPost("/seed-demo", async (
+            ViacoDemoOrgSeeder seeder,
+            CancellationToken ct) =>
+        {
+            var summary = await seeder.SeedDemoAsync(ct);
+            return Results.Ok(summary);
         });
 
         return endpoints;

@@ -72,5 +72,19 @@ public sealed class OrgImportApiTests : IClassFixture<WebApplicationFactory<Prog
             new AuthenticationHeaderValue("Bearer", $"demo:michael-gruber:{tenantB}");
         var crossTenantResp = await client.GetAsync($"/api/v1/org/imports/{batchId}/diff");
         crossTenantResp.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+        // Manager in Tenant A publishes the staged batch
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", $"demo:michael-gruber:{tenantA}");
+        var publishResp = await client.PostAsync($"/api/v1/org/imports/{batchId}/publish", null);
+        publishResp.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        // Re-publishing returns 409 Conflict
+        var republishResp = await client.PostAsync($"/api/v1/org/imports/{batchId}/publish", null);
+        republishResp.StatusCode.Should().Be(HttpStatusCode.Conflict);
+
+        // Demo seed endpoint seeds VIACO org for tenant
+        var seedResp = await client.PostAsync("/api/v1/org/seed-demo", null);
+        seedResp.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 }
