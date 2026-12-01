@@ -1,12 +1,12 @@
 # VIACO MVP DEVELOPMENT STATUS
 
 - **PROJECT_PHASE:** Phase 3 — Onboarding Journey Engine (VIACO Journey)
-- **CURRENT_TASK_ID:** T013
-- **CURRENT_TASK_FILE:** `.agent/backlog/P3_JOURNEY_ENGINE/T013_assignment_progress_idempotency.md`
+- **CURRENT_TASK_ID:** T014
+- **CURRENT_TASK_FILE:** `.agent/backlog/P3_JOURNEY_ENGINE/T014_technical_step6_code_incidents.md`
 - **REQUIRED_SKILLS:** `skill-tdd-dotnet.md`, `skill-status-sync.md`
 - **BUILD_STATUS:** GREEN
-- **LAST_VERIFIED_COMMIT:** feat(T012)
-- **LAST_UPDATED_UTC:** 2026-12-01T23:40:00Z
+- **LAST_VERIFIED_COMMIT:** feat(T013)
+- **LAST_UPDATED_UTC:** 2026-12-01T23:41:30Z
 
 ## ACTIVE ENVIRONMENT & STACK
 - Backend: .NET 10.0 SDK (net10.0 Web API Modular Monolith, EF Core, PostgreSQL 16 with RLS, Qdrant, MinIO/Local Blob)
@@ -27,7 +27,7 @@
 - [x] **T010** (`P2_KNOWLEDGE_HUB/T010_proposal_review_approval_outbox.md`): Enforce no-self-approval on high-risk proposals, conflict detection (NEEDS_RECONCILIATION), immutable KnowledgeRevision publishing, and atomic Outbox event creation.
 - [x] **T011** (`P2_KNOWLEDGE_HUB/T011_ui_knowledge_hub_capture.md`): Build Angular Wissenshub ('Erfahrung erfassen') UI with text/voice modes, transcript editor, right-panel 'Erkannte Erkenntnis bestätigen' card, and TDD unit tests.
 - [x] **T012** (`P3_JOURNEY_ENGINE/T012_journey_template_steps_db.md`): Create JourneyTemplate, JourneyStep (7 steps: Über VIACO, Produkte, Partner, Unternehmenskultur, Team & Organisation, Technische Einführung, Abschluss), and content bindings to approved revisions.
-- [ ] **T013** (`P3_JOURNEY_ENGINE/T013_assignment_progress_idempotency.md`): Implement role/team assignment with pinned template_version, prerequisite enforcement, and idempotent POST /api/v1/journey/steps/{key}/complete via append-only progress_events.
+- [x] **T013** (`P3_JOURNEY_ENGINE/T013_assignment_progress_idempotency.md`): Implement role/team assignment with pinned template_version, prerequisite enforcement, and idempotent POST /api/v1/journey/steps/{key}/complete via append-only progress_events.
 - [ ] **T014** (`P3_JOURNEY_ENGINE/T014_technical_step6_code_incidents.md`): Implement Step 6 role-specific sub-sections (Product -> Component -> Feature -> Dependencies -> Historical Bugs -> Code refs with file/commit/line range -> Safe first task).
 - [ ] **T015** (`P3_JOURNEY_ENGINE/T015_ui_journey_7step_stepper.md`): Build Angular Onboarding Journey UI with left stepper, timeline/lesson renderer, 'Als gelesen markieren' + 'Weiter >', and TDD component tests.
 - [ ] **T016** (`P4_AI_MENTOR_RAG/T016_qdrant_hybrid_index_worker.md`): Consume KnowledgeRevisionPublished & SourceDeleted outbox events to maintain Qdrant hybrid index (dense + sparse/BM25) with deterministic point IDs and retry/DLQ.
@@ -52,6 +52,7 @@
 - `T010`: Implemented shared `PublishedKnowledgeContracts` (`src/Viaco.Shared/Knowledge/`), immutable `KnowledgeRevision` & `KnowledgeEvidence` (`src/Modules/Knowledge/Domain/KnowledgeRevision.cs`), no-self-approval on high-risk proposals, `NEEDS_RECONCILIATION` conflict detection, revision superseding & atomic `KnowledgeRevisionPublished`/`SourceDeleted` outbox events (`src/Modules/Knowledge/Application/Review/ProposalReviewHandlers.cs`), `/api/v1/knowledge/proposals/{id}/approve|reject` & `/api/v1/knowledge/revisions` (`KnowledgeModule.cs`), and TDD tests (`tests/Modules/Knowledge.Tests/ProposalApprovalOutboxTests.cs`, `tests/Viaco.Api.Tests/KnowledgeCapturesApiTests.cs`).
 - `T011`: Implemented Angular Wissenshub (`web/src/app/features/knowledge/knowledge-hub.component.ts`, `knowledge-hub.service.ts`), shared `DemoSessionStateService` (`web/src/app/core/demo/demo-session-state.service.ts`), `/knowledge` route wiring (`web/src/app/app.routes.ts`, `app.ts`, `app.html`), and Vitest specs (`web/src/app/features/knowledge/knowledge-hub.component.spec.ts`).
 - `T012`: Implemented 7-step `JourneyTemplate`, `JourneyStep`, `JourneyStepContentBinding` enforcing published/tenant revision checks (`src/Modules/Journey/Domain/JourneyTemplateEntities.cs`, `Application/Templates/`, `Infrastructure/JourneyDbContext.cs`, `Api/JourneyModule.cs`), and TDD tests (`tests/Modules/Journey.Tests/JourneyTemplateStepsTests.cs`).
+- `T013`: Implemented shared `JourneyProgressContracts` (`src/Viaco.Shared/Journey/`), `JourneyAssignment` (pinned `PinnedTemplateVersionNo`) & append-only `ProgressEvent` (`Domain/JourneyAssignmentEntities.cs`), prerequisite enforcement & idempotent completion (`Application/Progress/JourneyProgressHandlers.cs`), `GET /api/v1/journey/current` & `POST /api/v1/journey/steps/{key}/complete` (`JourneyModule.cs`), and TDD tests (`tests/Modules/Journey.Tests/AssignmentProgressIdempotencyTests.cs`, `tests/Viaco.Api.Tests/JourneyApiTests.cs`).
 
 ## KNOWN BLOCKERS / DEMO NOTES
 - Use deterministic Mock/Live adapter toggle (`AiGateway:Mode=Mock|Live`) so client demos run reliably offline or with configured EU/local endpoints.

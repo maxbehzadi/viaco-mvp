@@ -1,9 +1,14 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Viaco.Modules.Journey.Application.Progress;
 using Viaco.Modules.Journey.Application.Templates;
+using Viaco.Modules.Journey.Domain;
 using Viaco.Modules.Journey.Infrastructure;
+using Viaco.Shared.Journey;
 using Viaco.Shared.Tenancy;
 
 namespace Viaco.Modules.Journey.Api;
@@ -33,14 +38,42 @@ public static class JourneyModule
         });
 
         services.AddScoped<IJourneyDataStore>(sp => sp.GetRequiredService<JourneyDbContext>());
+        services.AddScoped<IProgressEventReadStore, ProgressEventReadStore>();
         services.AddScoped<CreateDefaultJourneyTemplateHandler>();
         services.AddScoped<BindStepToRevisionHandler>();
+        services.AddScoped<AssignJourneyHandler>();
+        services.AddScoped<GetMyJourneyHandler>();
+        services.AddScoped<CompleteJourneyStepHandler>();
 
         return services;
     }
 
     public static IEndpointRouteBuilder MapJourneyEndpoints(this IEndpointRouteBuilder endpoints)
     {
+        var group = endpoints.MapGroup("/api/v1/journey").RequireAuthorization();
+
+        group.MapGet("/current", async (GetMyJourneyHandler handler, CancellationToken ct) =>
+        {
+            var view = await handler.HandleAsync(ct);
+            return view is null ? Results.NotFound() : Results.Ok(view);
+        });
+
+        group.MapPost("/steps/{key}/complete", async (
+            string key,
+            CompleteJourneyStepHandler handler,
+            CancellationToken ct) =>
+        {
+            try
+            {
+                var result = await handler.HandleAsync(key, ct);
+                return Results.Ok(result);
+            }
+            catch (Exception ex) when (ex is PrerequisiteNotMetException or ArgumentException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
         return endpoints;
     }
 }
