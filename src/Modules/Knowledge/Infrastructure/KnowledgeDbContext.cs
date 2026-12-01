@@ -13,9 +13,13 @@ public sealed class KnowledgeDbContext(
 {
     public DbSet<CaptureSession> CaptureSessions => Set<CaptureSession>();
     public DbSet<KnowledgeProposal> KnowledgeProposals => Set<KnowledgeProposal>();
+    public DbSet<KnowledgeRevision> KnowledgeRevisions => Set<KnowledgeRevision>();
+    public DbSet<KnowledgeEvidence> KnowledgeEvidences => Set<KnowledgeEvidence>();
 
     IQueryable<CaptureSession> IKnowledgeDataStore.CaptureSessions => CaptureSessions;
     IQueryable<KnowledgeProposal> IKnowledgeDataStore.KnowledgeProposals => KnowledgeProposals;
+    IQueryable<KnowledgeRevision> IKnowledgeDataStore.KnowledgeRevisions => KnowledgeRevisions;
+    IQueryable<KnowledgeEvidence> IKnowledgeDataStore.KnowledgeEvidences => KnowledgeEvidences;
 
     public void AddEntity<TEntity>(TEntity entity) where TEntity : class => Add(entity);
 
@@ -55,6 +59,35 @@ public sealed class KnowledgeDbContext(
                 .Metadata.SetValueComparer(stringListComparer);
             entity.HasIndex(p => new { p.TenantId, p.CaptureSessionId }).IsUnique();
             entity.HasQueryFilter(p => p.TenantId == tenantContext.TenantId);
+        });
+
+        modelBuilder.Entity<KnowledgeRevision>(entity =>
+        {
+            entity.ToTable("knowledge_revisions");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.TenantId).HasColumnName("tenant_id").IsRequired();
+            entity.Property(r => r.Status).HasMaxLength(32).IsRequired();
+            entity.Property(r => r.AllowedAclGroups)
+                .HasConversion(
+                    groups => JsonSerializer.Serialize(groups, (JsonSerializerOptions?)null),
+                    json => JsonSerializer.Deserialize<List<string>>(json, (JsonSerializerOptions?)null) ?? new List<string>())
+                .Metadata.SetValueComparer(stringListComparer);
+            entity.Property(r => r.StepKeys)
+                .HasConversion(
+                    keys => JsonSerializer.Serialize(keys, (JsonSerializerOptions?)null),
+                    json => JsonSerializer.Deserialize<List<string>>(json, (JsonSerializerOptions?)null) ?? new List<string>())
+                .Metadata.SetValueComparer(stringListComparer);
+            entity.HasIndex(r => new { r.TenantId, r.KnowledgeUnitId, r.RevisionNo }).IsUnique();
+            entity.HasQueryFilter(r => r.TenantId == tenantContext.TenantId);
+        });
+
+        modelBuilder.Entity<KnowledgeEvidence>(entity =>
+        {
+            entity.ToTable("knowledge_evidence");
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.TenantId).HasColumnName("tenant_id").IsRequired();
+            entity.Property(e => e.SourceUri).HasMaxLength(300).IsRequired();
+            entity.HasQueryFilter(e => e.TenantId == tenantContext.TenantId);
         });
     }
 }

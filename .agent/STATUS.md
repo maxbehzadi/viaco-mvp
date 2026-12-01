@@ -1,12 +1,12 @@
 # VIACO MVP DEVELOPMENT STATUS
 
 - **PROJECT_PHASE:** Phase 2 — Knowledge Hub (VIACO Wissenshub)
-- **CURRENT_TASK_ID:** T010
-- **CURRENT_TASK_FILE:** `.agent/backlog/P2_KNOWLEDGE_HUB/T010_proposal_review_approval_outbox.md`
-- **REQUIRED_SKILLS:** `skill-tdd-dotnet.md`, `skill-status-sync.md`
+- **CURRENT_TASK_ID:** T011
+- **CURRENT_TASK_FILE:** `.agent/backlog/P2_KNOWLEDGE_HUB/T011_ui_knowledge_hub_capture.md`
+- **REQUIRED_SKILLS:** `skill-tdd-angular.md`, `skill-status-sync.md`
 - **BUILD_STATUS:** GREEN
-- **LAST_VERIFIED_COMMIT:** feat(T009)
-- **LAST_UPDATED_UTC:** 2026-12-01T23:35:30Z
+- **LAST_VERIFIED_COMMIT:** feat(T010)
+- **LAST_UPDATED_UTC:** 2026-12-01T23:37:00Z
 
 ## ACTIVE ENVIRONMENT & STACK
 - Backend: .NET 10.0 SDK (net10.0 Web API Modular Monolith, EF Core, PostgreSQL 16 with RLS, Qdrant, MinIO/Local Blob)
@@ -24,7 +24,7 @@
 - [x] **T007** (`P2_KNOWLEDGE_HUB/T007_capture_session_db_api.md`): Create CaptureSession and KnowledgeProposal entities with idempotent POST /api/v1/captures and lifecycle states (DRAFT -> SUBMITTED -> TRIAGED -> IN_REVIEW -> APPROVED -> PUBLISHED).
 - [x] **T008** (`P2_KNOWLEDGE_HUB/T008_voice_upload_stt_pipeline.md`): Implement encrypted media upload intent, STT worker (with Mock/Live adapter & consent/retention metadata), and editable transcript endpoint POST /api/v1/captures/{id}/transcript.
 - [x] **T009** (`P2_KNOWLEDGE_HUB/T009_ai_structured_extraction_schema.md`): Implement schema-validated candidate extraction (Problem, Context, Cause, Solution, Product/Feature, Evidence spans, confidence, PII/secret redaction) treating input as untrusted data.
-- [ ] **T010** (`P2_KNOWLEDGE_HUB/T010_proposal_review_approval_outbox.md`): Enforce no-self-approval on high-risk proposals, conflict detection (NEEDS_RECONCILIATION), immutable KnowledgeRevision publishing, and atomic Outbox event creation.
+- [x] **T010** (`P2_KNOWLEDGE_HUB/T010_proposal_review_approval_outbox.md`): Enforce no-self-approval on high-risk proposals, conflict detection (NEEDS_RECONCILIATION), immutable KnowledgeRevision publishing, and atomic Outbox event creation.
 - [ ] **T011** (`P2_KNOWLEDGE_HUB/T011_ui_knowledge_hub_capture.md`): Build Angular Wissenshub ('Erfahrung erfassen') UI with text/voice modes, transcript editor, right-panel 'Erkannte Erkenntnis bestätigen' card, and TDD unit tests.
 - [ ] **T012** (`P3_JOURNEY_ENGINE/T012_journey_template_steps_db.md`): Create JourneyTemplate, JourneyStep (7 steps: Über VIACO, Produkte, Partner, Unternehmenskultur, Team & Organisation, Technische Einführung, Abschluss), and content bindings to approved revisions.
 - [ ] **T013** (`P3_JOURNEY_ENGINE/T013_assignment_progress_idempotency.md`): Implement role/team assignment with pinned template_version, prerequisite enforcement, and idempotent POST /api/v1/journey/steps/{key}/complete via append-only progress_events.
@@ -49,6 +49,7 @@
 - `T007`: Implemented `CaptureSession`, `KnowledgeProposal`, and strict `KnowledgeLifecycleState` machine (`src/Modules/Knowledge/Domain/KnowledgeLifecycle.cs`), `IKnowledgeDataStore` & idempotent capture handlers (`src/Modules/Knowledge/Application/Captures/`), `KnowledgeDbContext` with tenant query filters (`Infrastructure/`), `POST /api/v1/captures` & `GET /api/v1/captures/{id}` (`KnowledgeModule.cs`), and TDD tests (`tests/Modules/Knowledge.Tests/CaptureSessionLifecycleTests.cs`, `tests/Viaco.Api.Tests/KnowledgeCapturesApiTests.cs`).
 - `T008`: Implemented encrypted voice upload intent, GDPR voice consent enforcement, `ISttTranscriptionAdapter` / `MockSttTranscriptionAdapter`, raw audio purge on transcript confirmation (`src/Modules/Knowledge/Application/Voice/VoiceSttHandlers.cs`, `KnowledgeLifecycle.cs`), `POST /api/v1/captures/{id}/voice-intent` & `POST /api/v1/captures/{id}/transcript` (`KnowledgeModule.cs`), and TDD tests (`tests/Modules/Knowledge.Tests/VoiceUploadSttPipelineTests.cs`, `tests/Viaco.Api.Tests/KnowledgeCapturesApiTests.cs`).
 - `T009`: Implemented `PiiSecretRedactor` & anti-prompt-injection boundary (`src/Modules/Knowledge/Application/Extraction/PiiSecretRedactor.cs`), schema-validated extraction stripping unverified root causes lacking `EvidenceId` (`KnowledgeExtractionHandlers.cs`), `POST /api/v1/captures/{id}/extract` (`KnowledgeModule.cs`), and TDD tests (`tests/Modules/Knowledge.Tests/AiStructuredExtractionTests.cs`, `tests/Viaco.Api.Tests/KnowledgeCapturesApiTests.cs`).
+- `T010`: Implemented shared `PublishedKnowledgeContracts` (`src/Viaco.Shared/Knowledge/`), immutable `KnowledgeRevision` & `KnowledgeEvidence` (`src/Modules/Knowledge/Domain/KnowledgeRevision.cs`), no-self-approval on high-risk proposals, `NEEDS_RECONCILIATION` conflict detection, revision superseding & atomic `KnowledgeRevisionPublished`/`SourceDeleted` outbox events (`src/Modules/Knowledge/Application/Review/ProposalReviewHandlers.cs`), `/api/v1/knowledge/proposals/{id}/approve|reject` & `/api/v1/knowledge/revisions` (`KnowledgeModule.cs`), and TDD tests (`tests/Modules/Knowledge.Tests/ProposalApprovalOutboxTests.cs`, `tests/Viaco.Api.Tests/KnowledgeCapturesApiTests.cs`).
 
 ## KNOWN BLOCKERS / DEMO NOTES
 - Use deterministic Mock/Live adapter toggle (`AiGateway:Mode=Mock|Live`) so client demos run reliably offline or with configured EU/local endpoints.

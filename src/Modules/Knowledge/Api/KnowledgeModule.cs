@@ -6,8 +6,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Viaco.Modules.Knowledge.Application.Captures;
 using Viaco.Modules.Knowledge.Application.Extraction;
+using Viaco.Modules.Knowledge.Application.Review;
 using Viaco.Modules.Knowledge.Application.Voice;
 using Viaco.Modules.Knowledge.Infrastructure;
+using Viaco.Shared.Knowledge;
 using Viaco.Shared.Tenancy;
 
 namespace Viaco.Modules.Knowledge.Api;
@@ -37,6 +39,7 @@ public static class KnowledgeModule
         });
 
         services.AddScoped<IKnowledgeDataStore>(sp => sp.GetRequiredService<KnowledgeDbContext>());
+        services.AddScoped<IPublishedKnowledgeReadStore, PublishedKnowledgeReadStore>();
         services.AddSingleton<ISttTranscriptionAdapter, MockSttTranscriptionAdapter>();
         services.AddSingleton<IKnowledgeExtractionAdapter, MockKnowledgeExtractionAdapter>();
         services.AddScoped<CreateCaptureSessionHandler>();
@@ -44,6 +47,8 @@ public static class KnowledgeModule
         services.AddScoped<CreateVoiceUploadIntentHandler>();
         services.AddScoped<ConfirmCaptureTranscriptHandler>();
         services.AddScoped<ExtractCaptureCandidateHandler>();
+        services.AddScoped<ApproveKnowledgeProposalHandler>();
+        services.AddScoped<RejectKnowledgeProposalHandler>();
 
         return services;
     }
@@ -126,6 +131,56 @@ public static class KnowledgeModule
             {
                 return Results.BadRequest(new { error = ex.Message });
             }
+        });
+
+        var knowledgeGroup = endpoints.MapGroup("/api/v1/knowledge").RequireAuthorization();
+
+        knowledgeGroup.MapPost("/proposals/{id:guid}/approve", async (
+            Guid id,
+            ApproveProposalRequest? request,
+            ApproveKnowledgeProposalHandler handler,
+            CancellationToken ct) =>
+        {
+            try
+            {
+                var result = await handler.HandleAsync(id, request ?? new ApproveProposalRequest(), ct);
+                return result is null ? Results.NotFound() : Results.Ok(result);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        knowledgeGroup.MapPost("/proposals/{id:guid}/reject", async (
+            Guid id,
+            RejectProposalRequest request,
+            RejectKnowledgeProposalHandler handler,
+            CancellationToken ct) =>
+        {
+            try
+            {
+                var result = await handler.HandleAsync(id, request, ct);
+                return result is null ? Results.NotFound() : Results.Ok(result);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        knowledgeGroup.MapGet("/revisions", async (
+            ITenantContext tenantContext,
+            RbacAclPolicyGuard guard,
+            IPublishedKnowledgeReadStore readStore,
+            CancellationToken ct) =>
+        {
+            guard.EnsureAuthenticated(tenantContext);
+            var revisions = await readStore.GetPublishedRevisionsAsync(
+                tenantContext.TenantId,
+                tenantContext.AclGroups,
+                ct);
+            return Results.Ok(revisions);
         });
 
         return endpoints;

@@ -117,5 +117,19 @@ public sealed class KnowledgeCapturesApiTests : IClassFixture<WebApplicationFact
         using var extractDoc = JsonDocument.Parse(await extractResp.Content.ReadAsStringAsync());
         extractDoc.RootElement.GetProperty("state").GetString().Should().Be("TRIAGED");
         extractDoc.RootElement.GetProperty("evidenceSpans").GetArrayLength().Should().BeGreaterThan(0);
+
+        var proposalId = extractDoc.RootElement.GetProperty("proposalId").GetGuid();
+
+        // Distinct reviewer approves & publishes
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", $"demo:michael-gruber:{tenantA}");
+        var approveResp = await client.PostAsJsonAsync($"/api/v1/knowledge/proposals/{proposalId}/approve", new
+        {
+            stepKeys = new[] { "step-6-technical" }
+        });
+        approveResp.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var approveDoc = JsonDocument.Parse(await approveResp.Content.ReadAsStringAsync());
+        approveDoc.RootElement.GetProperty("status").GetString().Should().Be("PUBLISHED");
+        approveDoc.RootElement.GetProperty("revisionNo").GetInt32().Should().Be(1);
     }
 }
