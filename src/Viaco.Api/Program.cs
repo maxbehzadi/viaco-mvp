@@ -39,7 +39,7 @@ public class Program
 
         builder.Services
             .AddIdentityModule(builder.Configuration)
-            .AddKnowledgeModule()
+            .AddKnowledgeModule(builder.Configuration)
             .AddJourneyModule()
             .AddManagementModule();
 
