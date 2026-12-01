@@ -1,12 +1,12 @@
 # VIACO MVP DEVELOPMENT STATUS
 
 - **PROJECT_PHASE:** Phase 4 — AI Mentor & ACL-Enforced Hybrid RAG (VIACO AI)
-- **CURRENT_TASK_ID:** T017
-- **CURRENT_TASK_FILE:** `.agent/backlog/P4_AI_MENTOR_RAG/T017_acl_pre_post_filter_retrieval.md`
+- **CURRENT_TASK_ID:** T018
+- **CURRENT_TASK_FILE:** `.agent/backlog/P4_AI_MENTOR_RAG/T018_mentor_ask_api_citations.md`
 - **REQUIRED_SKILLS:** `skill-tdd-dotnet.md`, `skill-rag-security.md`, `skill-status-sync.md`
 - **BUILD_STATUS:** GREEN
-- **LAST_VERIFIED_COMMIT:** feat(T016)
-- **LAST_UPDATED_UTC:** 2026-12-01T23:46:30Z
+- **LAST_VERIFIED_COMMIT:** feat(T017)
+- **LAST_UPDATED_UTC:** 2026-12-01T23:47:30Z
 
 ## ACTIVE ENVIRONMENT & STACK
 - Backend: .NET 10.0 SDK (net10.0 Web API Modular Monolith, EF Core, PostgreSQL 16 with RLS, Qdrant, MinIO/Local Blob)
@@ -31,7 +31,7 @@
 - [x] **T014** (`P3_JOURNEY_ENGINE/T014_technical_step6_code_incidents.md`): Implement Step 6 role-specific sub-sections (Product -> Component -> Feature -> Dependencies -> Historical Bugs -> Code refs with file/commit/line range -> Safe first task).
 - [x] **T015** (`P3_JOURNEY_ENGINE/T015_ui_journey_7step_stepper.md`): Build Angular Onboarding Journey UI with left stepper, timeline/lesson renderer, 'Als gelesen markieren' + 'Weiter >', and TDD component tests.
 - [x] **T016** (`P4_AI_MENTOR_RAG/T016_qdrant_hybrid_index_worker.md`): Consume KnowledgeRevisionPublished & SourceDeleted outbox events to maintain Qdrant hybrid index (dense + sparse/BM25) with deterministic point IDs and retry/DLQ.
-- [ ] **T017** (`P4_AI_MENTOR_RAG/T017_acl_pre_post_filter_retrieval.md`): Implement pre-retrieval Qdrant tenant+ACL filtering, SQL exact ID / temporal lookup, RRF merge/rerank, and post-retrieval PostgreSQL ACL re-check + source hydration.
+- [x] **T017** (`P4_AI_MENTOR_RAG/T017_acl_pre_post_filter_retrieval.md`): Implement pre-retrieval Qdrant tenant+ACL filtering, SQL exact ID / temporal lookup, RRF merge/rerank, and post-retrieval PostgreSQL ACL re-check + source hydration.
 - [ ] **T018** (`P4_AI_MENTOR_RAG/T018_mentor_ask_api_citations.md`): Implement POST /api/v1/journey/mentor/ask enforcing step scope + user ACL, anti-prompt-injection, strict citations, 'INSUFFICIENT_EVIDENCE' abstention, and retrieval_audit logging.
 - [ ] **T019** (`P4_AI_MENTOR_RAG/T019_ui_right_panel_mentor.md`): Build right-panel 'VIACO AI' mentor chat widget with clickable 'Quelle:' citation drawer/cards, warnings for superseded facts, and TDD tests.
 - [ ] **T020** (`P5_MANAGEMENT_HUB/T020_management_kpi_read_models.md`): Build event-driven management read models and GET /api/v1/management/metrics derived strictly from append-only progress_events within manager scope.
@@ -56,6 +56,7 @@
 - `T014`: Implemented Step 6 (`Technische Einführung`) role- and ACL-scoped technical intro hierarchy (`Product` -> `Component` -> `Feature` -> `Dependencies` -> `HistoricalBugs` -> `CodeReferences` -> `SafeFirstTask`) enforcing prerequisite lock (`src/Modules/Journey/Application/Technical/TechnicalStep6Handlers.cs`), `GET /api/v1/journey/steps/step-6-technical/details` (`JourneyModule.cs`), and TDD tests (`tests/Modules/Journey.Tests/TechnicalStep6CodeIncidentsTests.cs`, `tests/Viaco.Api.Tests/JourneyApiTests.cs`).
 - `T015`: Implemented Angular 7-step Onboarding Journey UI (`web/src/app/features/journey/onboarding-journey.component.ts`, `journey.service.ts`), `/journey` route wiring (`web/src/app/app.routes.ts`), locked step guard, Step 6 code reference renderer, and Vitest specs (`web/src/app/features/journey/onboarding-journey.component.spec.ts`).
 - `T016`: Implemented Qdrant hybrid index contracts & deterministic UUIDv5/dense/sparse vectorizer (`src/Viaco.Shared/Rag/QdrantHybridContracts.cs`), `QdrantHybridIndexOutboxConsumer` enforcing `PUBLISHED` + `ApprovedByUserId` checks and `SourceDeleted` tombstones (`src/Modules/Knowledge/Infrastructure/Rag/QdrantHybridIndexOutboxConsumer.cs`), and TDD tests (`tests/Modules/Knowledge.Tests/QdrantHybridIndexWorkerTests.cs`).
+- `T017`: Implemented 2-stage ACL retrieval (`HybridAclRetrievalService`, `ReciprocalRankFusionMerger` in `src/Modules/Knowledge/Application/Rag/HybridAclRetrievalService.cs`, `IHydratedRagRetriever` in `src/Viaco.Shared/Rag/QdrantHybridContracts.cs`), Stage 1 Qdrant filter + RRF merge + Stage 2 PostgreSQL ACL/status re-check, and TDD tests (`tests/Modules/Knowledge.Tests/AclPrePostFilterRetrievalTests.cs`).
 
 ## KNOWN BLOCKERS / DEMO NOTES
 - Use deterministic Mock/Live adapter toggle (`AiGateway:Mode=Mock|Live`) so client demos run reliably offline or with configured EU/local endpoints.

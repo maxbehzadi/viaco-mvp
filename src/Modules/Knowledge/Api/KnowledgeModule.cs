@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Viaco.Modules.Knowledge.Application.Captures;
 using Viaco.Modules.Knowledge.Application.Extraction;
+using Viaco.Modules.Knowledge.Application.Rag;
 using Viaco.Modules.Knowledge.Application.Review;
 using Viaco.Modules.Knowledge.Application.Voice;
 using Viaco.Modules.Knowledge.Infrastructure;
@@ -44,6 +45,7 @@ public static class KnowledgeModule
         services.AddScoped<IKnowledgeDataStore>(sp => sp.GetRequiredService<KnowledgeDbContext>());
         services.AddScoped<IPublishedKnowledgeReadStore, PublishedKnowledgeReadStore>();
         services.AddSingleton<IQdrantHybridIndexClient, InMemoryQdrantHybridIndexClient>();
+        services.AddScoped<IHydratedRagRetriever, HybridAclRetrievalService>();
         services.AddScoped<IOutboxConsumer, QdrantHybridIndexOutboxConsumer>();
         services.AddSingleton<ISttTranscriptionAdapter, MockSttTranscriptionAdapter>();
         services.AddSingleton<IKnowledgeExtractionAdapter, MockKnowledgeExtractionAdapter>();

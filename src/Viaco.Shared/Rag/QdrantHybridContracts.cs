@@ -239,3 +239,33 @@ public sealed class InMemoryQdrantHybridIndexClient : IQdrantHybridIndexClient
              p.Payload.StepKeys.Any(sk => filter.UnlockedStepKeys.Contains(sk, StringComparer.OrdinalIgnoreCase))));
     }
 }
+
+public sealed record HydratedEvidenceChunk(
+    Guid RevisionId,
+    Guid KnowledgeUnitId,
+    int RevisionNo,
+    string Title,
+    string HydratedText,
+    string SourceUri,
+    string LineRange,
+    bool IsSuperseded,
+    double RrfScore);
+
+public sealed record RagRetrievalRequest(
+    Guid TenantId,
+    IReadOnlyCollection<string> UserAclGroups,
+    IReadOnlyCollection<string> UnlockedStepKeys,
+    string QueryText,
+    int TopK = 5);
+
+public sealed record RagRetrievalResult(
+    IReadOnlyList<HydratedEvidenceChunk> HydratedChunks,
+    IReadOnlyList<Guid> CandidateRevisionIds,
+    IReadOnlyList<Guid> DroppedByPostCheckIds);
+
+public interface IHydratedRagRetriever
+{
+    Task<RagRetrievalResult> RetrieveAsync(
+        RagRetrievalRequest request,
+        CancellationToken cancellationToken = default);
+}
