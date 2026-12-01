@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Viaco.Modules.Identity.Domain;
+using Viaco.Modules.Identity.Domain.Org;
 using Viaco.Shared.Tenancy;
 
 namespace Viaco.Modules.Identity.Infrastructure;
@@ -11,6 +12,14 @@ public sealed class IdentityDbContext(
     ITenantContext tenantContext) : DbContext(options)
 {
     public DbSet<TenantUser> TenantUsers => Set<TenantUser>();
+    public DbSet<Organization> Organizations => Set<Organization>();
+    public DbSet<Department> Departments => Set<Department>();
+    public DbSet<Team> Teams => Set<Team>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Partner> Partners => Set<Partner>();
+    public DbSet<Person> People => Set<Person>();
+    public DbSet<OrgMembership> OrgMemberships => Set<OrgMembership>();
+    public DbSet<OrgRelation> OrgRelations => Set<OrgRelation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,6 +46,56 @@ public sealed class IdentityDbContext(
 
             entity.HasIndex(u => new { u.TenantId, u.Email }).IsUnique();
             entity.HasQueryFilter(u => u.TenantId == tenantContext.TenantId);
+        });
+
+        ConfigureOrgEntity<Organization>(modelBuilder, "organizations");
+        ConfigureOrgEntity<Department>(modelBuilder, "departments");
+        ConfigureOrgEntity<Team>(modelBuilder, "teams");
+        ConfigureOrgEntity<Product>(modelBuilder, "products");
+        ConfigureOrgEntity<Partner>(modelBuilder, "partners");
+        ConfigureOrgEntity<Person>(modelBuilder, "people");
+
+        modelBuilder.Entity<Person>(entity =>
+        {
+            entity.Property(p => p.Email).HasMaxLength(256).IsRequired();
+            entity.Property(p => p.Role).HasMaxLength(100).IsRequired();
+            entity.Property(p => p.Location).HasMaxLength(150);
+        });
+
+        modelBuilder.Entity<OrgMembership>(entity =>
+        {
+            entity.ToTable("org_memberships");
+            entity.HasKey(m => m.Id);
+            entity.Property(m => m.TenantId).HasColumnName("tenant_id").IsRequired();
+            entity.Property(m => m.RoleTitle).HasMaxLength(150).IsRequired();
+            entity.HasIndex(m => new { m.TenantId, m.PersonId, m.TeamId });
+            entity.HasQueryFilter(m => m.TenantId == tenantContext.TenantId);
+        });
+
+        modelBuilder.Entity<OrgRelation>(entity =>
+        {
+            entity.ToTable("org_relations");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.TenantId).HasColumnName("tenant_id").IsRequired();
+            entity.Property(r => r.RelationType).HasConversion<string>().HasMaxLength(64).IsRequired();
+            entity.Property(r => r.EvidenceSource).HasMaxLength(200).IsRequired();
+            entity.HasIndex(r => new { r.TenantId, r.RelationType, r.SourceEntityId, r.TargetEntityId });
+            entity.HasQueryFilter(r => r.TenantId == tenantContext.TenantId);
+        });
+    }
+
+    private void ConfigureOrgEntity<TEntity>(ModelBuilder modelBuilder, string tableName)
+        where TEntity : OrgEntityBase
+    {
+        modelBuilder.Entity<TEntity>(entity =>
+        {
+            entity.ToTable(tableName);
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.TenantId).HasColumnName("tenant_id").IsRequired();
+            entity.Property(e => e.ExternalKey).HasMaxLength(160).IsRequired();
+            entity.Property(e => e.Name).HasMaxLength(200).IsRequired();
+            entity.HasIndex(e => new { e.TenantId, e.ExternalKey }).IsUnique();
+            entity.HasQueryFilter(e => e.TenantId == tenantContext.TenantId);
         });
     }
 }
