@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
@@ -6,6 +7,7 @@ using Viaco.Modules.Identity.Api;
 using Viaco.Modules.Journey.Api;
 using Viaco.Modules.Knowledge.Api;
 using Viaco.Modules.Management.Api;
+using Viaco.Shared.Tenancy;
 
 namespace Viaco.Api;
 
@@ -33,7 +35,7 @@ public class Program
         });
 
         builder.Services
-            .AddIdentityModule()
+            .AddIdentityModule(builder.Configuration)
             .AddKnowledgeModule()
             .AddJourneyModule()
             .AddManagementModule();
@@ -69,6 +71,25 @@ public class Program
             app.UseCors("LocalWebClient");
         }
 
+        app.Use(async (context, next) =>
+        {
+            try
+            {
+                await next();
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                await context.Response.WriteAsJsonAsync(new { error = ex.Message });
+            }
+            catch (ForbiddenAccessException ex)
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                await context.Response.WriteAsJsonAsync(new { error = ex.Message });
+            }
+        });
+
+        app.UseAuthentication();
         app.UseAuthorization();
 
         app.MapHealthChecks("/health/live", new HealthCheckOptions
