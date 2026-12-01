@@ -41,7 +41,7 @@ public class Program
             .AddIdentityModule(builder.Configuration)
             .AddKnowledgeModule(builder.Configuration)
             .AddJourneyModule(builder.Configuration)
-            .AddManagementModule();
+            .AddManagementModule(builder.Configuration);
 
         var usePostgres = builder.Configuration.GetValue("Database:UsePostgres", false);
         var defaultConn = builder.Configuration.GetConnectionString("DefaultConnection");
