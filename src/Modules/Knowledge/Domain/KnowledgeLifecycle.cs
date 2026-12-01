@@ -88,6 +88,12 @@ public sealed class CaptureSession : ITenantEntity
     public string? FeatureKey { get; private set; }
     public KnowledgeLifecycleState State { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
+    public DateTimeOffset? VoiceConsentGrantedAtUtc { get; private set; }
+    public string? AudioStorageUri { get; private set; }
+    public string? AudioEncryptionKeyId { get; private set; }
+    public string? RetentionPolicy { get; private set; }
+    public DateTimeOffset? AudioBlobPurgedAtUtc { get; private set; }
+    public DateTimeOffset? TranscriptConfirmedAtUtc { get; private set; }
 
     public void UpdateTextAndTransition(string text, KnowledgeLifecycleState nextState)
     {
@@ -96,6 +102,33 @@ public sealed class CaptureSession : ITenantEntity
     }
 
     public void SetState(KnowledgeLifecycleState nextState) => State = nextState;
+
+    public void AttachVoiceUpload(
+        string storageUri,
+        string encryptionKeyId,
+        string draftTranscript,
+        DateTimeOffset now)
+    {
+        VoiceConsentGrantedAtUtc = now;
+        AudioStorageUri = storageUri;
+        AudioEncryptionKeyId = encryptionKeyId;
+        RetentionPolicy = "PURGE_ON_TRANSCRIPT_CONFIRM";
+        RawText = draftTranscript.Trim();
+    }
+
+    public void ConfirmTranscriptAndPurgeAudio(string editedTranscript, DateTimeOffset now)
+    {
+        if (string.IsNullOrWhiteSpace(editedTranscript))
+        {
+            throw new ArgumentException("Transcript cannot be empty.", nameof(editedTranscript));
+        }
+
+        RawText = editedTranscript.Trim();
+        TranscriptConfirmedAtUtc = now;
+        AudioStorageUri = null;
+        AudioBlobPurgedAtUtc = now;
+        State = KnowledgeLifecycleState.SUBMITTED;
+    }
 }
 
 public sealed class KnowledgeProposal : ITenantEntity

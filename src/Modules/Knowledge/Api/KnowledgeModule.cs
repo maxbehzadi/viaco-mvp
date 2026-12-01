@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Viaco.Modules.Knowledge.Application.Captures;
+using Viaco.Modules.Knowledge.Application.Voice;
 using Viaco.Modules.Knowledge.Infrastructure;
 using Viaco.Shared.Tenancy;
 
@@ -35,8 +36,11 @@ public static class KnowledgeModule
         });
 
         services.AddScoped<IKnowledgeDataStore>(sp => sp.GetRequiredService<KnowledgeDbContext>());
+        services.AddSingleton<ISttTranscriptionAdapter, MockSttTranscriptionAdapter>();
         services.AddScoped<CreateCaptureSessionHandler>();
         services.AddScoped<GetCaptureSessionQueryHandler>();
+        services.AddScoped<CreateVoiceUploadIntentHandler>();
+        services.AddScoped<ConfirmCaptureTranscriptHandler>();
 
         return services;
     }
@@ -69,6 +73,40 @@ public static class KnowledgeModule
         {
             var detail = await handler.HandleAsync(id, ct);
             return detail is null ? Results.NotFound() : Results.Ok(detail);
+        });
+
+        captures.MapPost("/{id:guid}/voice-intent", async (
+            Guid id,
+            CreateVoiceUploadIntentRequest request,
+            CreateVoiceUploadIntentHandler handler,
+            CancellationToken ct) =>
+        {
+            try
+            {
+                var result = await handler.HandleAsync(id, request, ct);
+                return result is null ? Results.NotFound() : Results.Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
+        });
+
+        captures.MapPost("/{id:guid}/transcript", async (
+            Guid id,
+            ConfirmTranscriptRequest request,
+            ConfirmCaptureTranscriptHandler handler,
+            CancellationToken ct) =>
+        {
+            try
+            {
+                var result = await handler.HandleAsync(id, request, ct);
+                return result is null ? Results.NotFound() : Results.Ok(result);
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                return Results.BadRequest(new { error = ex.Message });
+            }
         });
 
         return endpoints;

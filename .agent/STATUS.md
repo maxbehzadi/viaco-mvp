@@ -1,12 +1,12 @@
 # VIACO MVP DEVELOPMENT STATUS
 
 - **PROJECT_PHASE:** Phase 2 — Knowledge Hub (VIACO Wissenshub)
-- **CURRENT_TASK_ID:** T008
-- **CURRENT_TASK_FILE:** `.agent/backlog/P2_KNOWLEDGE_HUB/T008_voice_upload_stt_pipeline.md`
-- **REQUIRED_SKILLS:** `skill-tdd-dotnet.md`, `skill-status-sync.md`
+- **CURRENT_TASK_ID:** T009
+- **CURRENT_TASK_FILE:** `.agent/backlog/P2_KNOWLEDGE_HUB/T009_ai_structured_extraction_schema.md`
+- **REQUIRED_SKILLS:** `skill-tdd-dotnet.md`, `skill-rag-security.md`, `skill-status-sync.md`
 - **BUILD_STATUS:** GREEN
-- **LAST_VERIFIED_COMMIT:** feat(T007)
-- **LAST_UPDATED_UTC:** 2026-12-01T23:33:00Z
+- **LAST_VERIFIED_COMMIT:** feat(T008)
+- **LAST_UPDATED_UTC:** 2026-12-01T23:34:00Z
 
 ## ACTIVE ENVIRONMENT & STACK
 - Backend: .NET 10.0 SDK (net10.0 Web API Modular Monolith, EF Core, PostgreSQL 16 with RLS, Qdrant, MinIO/Local Blob)
@@ -22,7 +22,7 @@
 - [x] **T005** (`P1_ORG_SEED/T005_org_import_staging_diff_api.md`): Implement POST /api/v1/org/imports and GET /api/v1/org/imports/{id}/diff matching strictly on tenant_id + external_key without auto-merging by name.
 - [x] **T006** (`P1_ORG_SEED/T006_org_publish_and_seed_data.md`): Implement POST /api/v1/org/imports/{id}/publish emitting OrgSeedPublished and load realistic VIACO demo seed data (no unverified mock dates treated as fact).
 - [x] **T007** (`P2_KNOWLEDGE_HUB/T007_capture_session_db_api.md`): Create CaptureSession and KnowledgeProposal entities with idempotent POST /api/v1/captures and lifecycle states (DRAFT -> SUBMITTED -> TRIAGED -> IN_REVIEW -> APPROVED -> PUBLISHED).
-- [ ] **T008** (`P2_KNOWLEDGE_HUB/T008_voice_upload_stt_pipeline.md`): Implement encrypted media upload intent, STT worker (with Mock/Live adapter & consent/retention metadata), and editable transcript endpoint POST /api/v1/captures/{id}/transcript.
+- [x] **T008** (`P2_KNOWLEDGE_HUB/T008_voice_upload_stt_pipeline.md`): Implement encrypted media upload intent, STT worker (with Mock/Live adapter & consent/retention metadata), and editable transcript endpoint POST /api/v1/captures/{id}/transcript.
 - [ ] **T009** (`P2_KNOWLEDGE_HUB/T009_ai_structured_extraction_schema.md`): Implement schema-validated candidate extraction (Problem, Context, Cause, Solution, Product/Feature, Evidence spans, confidence, PII/secret redaction) treating input as untrusted data.
 - [ ] **T010** (`P2_KNOWLEDGE_HUB/T010_proposal_review_approval_outbox.md`): Enforce no-self-approval on high-risk proposals, conflict detection (NEEDS_RECONCILIATION), immutable KnowledgeRevision publishing, and atomic Outbox event creation.
 - [ ] **T011** (`P2_KNOWLEDGE_HUB/T011_ui_knowledge_hub_capture.md`): Build Angular Wissenshub ('Erfahrung erfassen') UI with text/voice modes, transcript editor, right-panel 'Erkannte Erkenntnis bestätigen' card, and TDD unit tests.
@@ -47,6 +47,7 @@
 - `T005`: Implemented org import staging & strict `(TenantId, EntityType, ExternalKey)` diff engine (`src/Modules/Identity/Domain/Org/OrgImportBatch.cs`, `src/Modules/Identity/Application/Org/IOrgDataStore.cs`, `OrgImportHandlers.cs`), endpoints `POST /api/v1/org/imports` and `GET /api/v1/org/imports/{id}/diff` (`IdentityModule.cs`), and TDD tests (`tests/Modules/Identity.Tests/OrgImportStagingDiffTests.cs`, `tests/Viaco.Api.Tests/OrgImportApiTests.cs`).
 - `T006`: Implemented `PublishOrgImportCommandHandler` & `ViacoDemoOrgSeeder` (`src/Modules/Identity/Application/Org/OrgPublishHandlers.cs`) emitting `OrgSeedPublished` to transactional outbox with `ValidFromUtc = null` for unknown dates, mapped `POST /api/v1/org/imports/{id}/publish` & `POST /api/v1/org/seed-demo` (`IdentityModule.cs`), and verified with TDD tests (`tests/Modules/Identity.Tests/OrgPublishAndSeedDataTests.cs`, `tests/Viaco.Api.Tests/OrgImportApiTests.cs`).
 - `T007`: Implemented `CaptureSession`, `KnowledgeProposal`, and strict `KnowledgeLifecycleState` machine (`src/Modules/Knowledge/Domain/KnowledgeLifecycle.cs`), `IKnowledgeDataStore` & idempotent capture handlers (`src/Modules/Knowledge/Application/Captures/`), `KnowledgeDbContext` with tenant query filters (`Infrastructure/`), `POST /api/v1/captures` & `GET /api/v1/captures/{id}` (`KnowledgeModule.cs`), and TDD tests (`tests/Modules/Knowledge.Tests/CaptureSessionLifecycleTests.cs`, `tests/Viaco.Api.Tests/KnowledgeCapturesApiTests.cs`).
+- `T008`: Implemented encrypted voice upload intent, GDPR voice consent enforcement, `ISttTranscriptionAdapter` / `MockSttTranscriptionAdapter`, raw audio purge on transcript confirmation (`src/Modules/Knowledge/Application/Voice/VoiceSttHandlers.cs`, `KnowledgeLifecycle.cs`), `POST /api/v1/captures/{id}/voice-intent` & `POST /api/v1/captures/{id}/transcript` (`KnowledgeModule.cs`), and TDD tests (`tests/Modules/Knowledge.Tests/VoiceUploadSttPipelineTests.cs`, `tests/Viaco.Api.Tests/KnowledgeCapturesApiTests.cs`).
 
 ## KNOWN BLOCKERS / DEMO NOTES
 - Use deterministic Mock/Live adapter toggle (`AiGateway:Mode=Mock|Live`) so client demos run reliably offline or with configured EU/local endpoints.

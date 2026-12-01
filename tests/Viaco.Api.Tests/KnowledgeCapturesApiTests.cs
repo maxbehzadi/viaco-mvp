@@ -65,4 +65,51 @@ public sealed class KnowledgeCapturesApiTests : IClassFixture<WebApplicationFact
         var crossTenantGet = await client.GetAsync($"/api/v1/captures/{captureId}");
         crossTenantGet.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    [Fact]
+    public async Task VoiceIntentAndTranscriptEndpoint_RequiresConsentAndPurgesAudioOnConfirm()
+    {
+        var tenantA = Guid.NewGuid();
+        using var client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", $"demo:alex-gruber:{tenantA}");
+
+        var createResp = await client.PostAsJsonAsync("/api/v1/captures", new
+        {
+            channel = "Voice",
+            rawText = "",
+            idempotencyKey = $"voice-{Guid.NewGuid()}",
+            productKey = "prod-viaco-platform"
+        });
+        createResp.StatusCode.Should().Be(HttpStatusCode.Created);
+        using var createDoc = JsonDocument.Parse(await createResp.Content.ReadAsStringAsync());
+        var captureId = createDoc.RootElement.GetProperty("captureId").GetGuid();
+
+        var noConsentResp = await client.PostAsJsonAsync($"/api/v1/captures/{captureId}/voice-intent", new
+        {
+            fileName = "memo.webm",
+            contentType = "audio/webm",
+            voiceConsentGranted = false,
+            durationSeconds = 12
+        });
+        noConsentResp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        var intentResp = await client.PostAsJsonAsync($"/api/v1/captures/{captureId}/voice-intent", new
+        {
+            fileName = "memo.webm",
+            contentType = "audio/webm",
+            voiceConsentGranted = true,
+            durationSeconds = 12
+        });
+        intentResp.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var confirmResp = await client.PostAsJsonAsync($"/api/v1/captures/{captureId}/transcript", new
+        {
+            editedTranscript = "Korrigiertes Transkript: OAuth Token Refresh Race Condition behoben."
+        });
+        confirmResp.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var confirmDoc = JsonDocument.Parse(await confirmResp.Content.ReadAsStringAsync());
+        confirmDoc.RootElement.GetProperty("state").GetString().Should().Be("SUBMITTED");
+        confirmDoc.RootElement.GetProperty("audioBlobPurged").GetBoolean().Should().BeTrue();
+    }
 }
