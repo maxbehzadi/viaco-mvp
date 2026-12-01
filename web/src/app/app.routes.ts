@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { KnowledgeHubComponent } from './features/knowledge/knowledge-hub.component';
 import { ModulePlaceholderComponent } from './features/shell/module-placeholder.component';
 
 export const routes: Routes = [
@@ -18,12 +19,7 @@ export const routes: Routes = [
   },
   {
     path: 'knowledge',
-    component: ModulePlaceholderComponent,
-    data: {
-      badge: 'VIACO Wissenshub',
-      title: 'Erfahrung erfassen',
-      subtitle: 'Tägliche technische Erkenntnisse erfassen, prüfen und zur SME-Freigabe einreichen.',
-    },
+    component: KnowledgeHubComponent,
   },
   {
     path: 'management',

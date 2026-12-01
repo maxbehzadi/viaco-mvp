@@ -78,18 +78,20 @@
   </main>
 
   <!-- Right Contextual Panel (360px fixed) -->
-  <aside
-    data-testid="viaco-context-panel"
-    class="hidden w-[360px] shrink-0 border-l border-[#E2E8E5] bg-white p-5 lg:block"
-  >
-    <div class="flex items-center justify-between">
-      <h2 class="text-sm font-semibold text-[#0A3622]">VIACO AI</h2>
-      <span class="rounded-full bg-[#E8F5E9] px-2.5 py-0.5 text-[11px] font-medium text-[#1B5E20]">
-        Kontext-Panel
-      </span>
-    </div>
-    <p class="mt-2 text-xs text-slate-500">
-      Kontextbezogene Assistenz für Journey, Wissenshub und Management Hub.
-    </p>
-  </aside>
+  @if (showSharedContextPanel()) {
+    <aside
+      data-testid="viaco-context-panel"
+      class="hidden w-[360px] shrink-0 border-l border-[#E2E8E5] bg-white p-5 lg:block"
+    >
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-[#0A3622]">VIACO AI</h2>
+        <span class="rounded-full bg-[#E8F5E9] px-2.5 py-0.5 text-[11px] font-medium text-[#1B5E20]">
+          Kontext-Panel
+        </span>
+      </div>
+      <p class="mt-2 text-xs text-slate-500">
+        Kontextbezogene Assistenz für Journey, Wissenshub und Management Hub.
+      </p>
+    </aside>
+  }
 </div>

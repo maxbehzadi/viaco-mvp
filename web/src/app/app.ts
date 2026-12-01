@@ -1,6 +1,9 @@
-import { Component, computed, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { DEMO_PERSONAS, DemoPersona, DemoPersonaId } from './core/demo/demo-persona.model';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
+import { DemoPersona, DemoPersonaId } from './core/demo/demo-persona.model';
+import { DemoSessionStateService } from './core/demo/demo-session-state.service';
 
 interface NavItem {
   label: string;
@@ -15,21 +18,34 @@ interface NavItem {
   styleUrl: './app.css',
 })
 export class App {
+  private readonly session = inject(DemoSessionStateService);
+  private readonly router = inject(Router);
+
   protected readonly navItems: readonly NavItem[] = [
     { label: 'Onboarding Journey', route: '/journey' },
     { label: 'Wissenshub', route: '/knowledge' },
     { label: 'Onboarding Hub', route: '/management' },
   ];
 
-  protected readonly personas: readonly DemoPersona[] = DEMO_PERSONAS;
-  private readonly activePersonaId = signal<DemoPersonaId>('max-behzadi');
+  protected readonly personas: readonly DemoPersona[] = this.session.personas;
+  readonly activePersona = this.session.activePersona;
 
-  readonly activePersona = computed<DemoPersona>(
-    () => this.personas.find((p) => p.id === this.activePersonaId()) ?? this.personas[0],
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
   );
 
+  protected readonly showSharedContextPanel = computed(() => {
+    const url = this.currentUrl();
+    return !url.startsWith('/knowledge') && !url.startsWith('/management');
+  });
+
   selectPersona(personaId: DemoPersonaId): void {
-    this.activePersonaId.set(personaId);
+    this.session.selectPersona(personaId);
   }
 
   protected onPersonaChange(event: Event): void {
