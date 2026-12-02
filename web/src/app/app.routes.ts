@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { OnboardingJourneyComponent } from './features/journey/onboarding-journey.component';
 import { KnowledgeHubComponent } from './features/knowledge/knowledge-hub.component';
-import { ModulePlaceholderComponent } from './features/shell/module-placeholder.component';
+import { ManagementHubComponent } from './features/management/management-hub.component';
 
 export const routes: Routes = [
   {
@@ -19,11 +19,6 @@ export const routes: Routes = [
   },
   {
     path: 'management',
-    component: ModulePlaceholderComponent,
-    data: {
-      badge: 'VIACO Hub',
-      title: 'Onboarding Hub',
-      subtitle: 'Mitarbeiter im Onboarding verwalten, Fortschritt verfolgen und Zugriffe steuern.',
-    },
+    component: ManagementHubComponent,
   },
 ];

@@ -1,12 +1,12 @@
 # VIACO MVP DEVELOPMENT STATUS
 
-- **PROJECT_PHASE:** Phase 5 — Management Hub (VIACO Hub)
-- **CURRENT_TASK_ID:** T022
-- **CURRENT_TASK_FILE:** `.agent/backlog/P5_MANAGEMENT_HUB/T022_ui_management_hub.md`
-- **REQUIRED_SKILLS:** `skill-tdd-angular.md`, `skill-status-sync.md`
+- **PROJECT_PHASE:** Phase 5 — Management Hub (VIACO Hub) — ALL MVP TASKS COMPLETE
+- **CURRENT_TASK_ID:** NONE (T001-T022 COMPLETE)
+- **CURRENT_TASK_FILE:** none
+- **REQUIRED_SKILLS:** `skill-status-sync.md`
 - **BUILD_STATUS:** GREEN
-- **LAST_VERIFIED_COMMIT:** feat(T021)
-- **LAST_UPDATED_UTC:** 2026-12-01T23:52:30Z
+- **LAST_VERIFIED_COMMIT:** feat(T022)
+- **LAST_UPDATED_UTC:** 2026-12-01T23:54:00Z
 
 ## ACTIVE ENVIRONMENT & STACK
 - Backend: .NET 10.0 SDK (net10.0 Web API Modular Monolith, EF Core, PostgreSQL 16 with RLS, Qdrant, MinIO/Local Blob)
@@ -36,7 +36,7 @@
 - [x] **T019** (`P4_AI_MENTOR_RAG/T019_ui_right_panel_mentor.md`): Build right-panel 'VIACO AI' mentor chat widget with clickable 'Quelle:' citation drawer/cards, warnings for superseded facts, and TDD tests.
 - [x] **T020** (`P5_MANAGEMENT_HUB/T020_management_kpi_read_models.md`): Build event-driven management read models and GET /api/v1/management/metrics derived strictly from append-only progress_events within manager scope.
 - [x] **T021** (`P5_MANAGEMENT_HUB/T021_onboarding_list_detail_api.md`): Implement GET /api/v1/management/onboardings, POST /api/v1/journeys/assignments, PUT /api/v1/assignments/{id}/mentor (revoking stale mentor assistant context), and access grants.
-- [ ] **T022** (`P5_MANAGEMENT_HUB/T022_ui_management_hub.md`): Build Angular 'Onboarding Hub' ('Mitarbeiter im Onboarding') table, KPI strip, right-hand employee detail + 7-step checklist + qualitative indicators, and E2E/unit tests.
+- [x] **T022** (`P5_MANAGEMENT_HUB/T022_ui_management_hub.md`): Build Angular 'Onboarding Hub' ('Mitarbeiter im Onboarding') table, KPI strip, right-hand employee detail + 7-step checklist + qualitative indicators, and E2E/unit tests.
 
 ## COMPLETED ARTIFACTS LOG
 - `T000`: Initialized architecture rules, UI design system, skills, and 22-task backlog.
@@ -61,6 +61,7 @@
 - `T019`: Implemented right-panel `ViacoAiMentorComponent` & `ViacoAiMentorService` (`web/src/app/features/mentor/`) with clickable `Quelle:` citation drawer, superseded fact warning, `INSUFFICIENT_EVIDENCE` gap notice, embedded in `app.html`/`app.ts`, and Vitest specs (`viaco-ai-mentor.component.spec.ts`).
 - `T020`: Implemented `GetManagementMetricsQueryHandler` & `ManagementMetricsDto` deriving `Aktiv`, `DieseWoche`, and `Abschlussquote` strictly from append-only `IProgressEventReadStore` within manager scope (`src/Modules/Management/Application/Metrics/`), `GET /api/v1/management/metrics` (`ManagementModule.cs`, `Program.cs`), and TDD tests (`tests/Modules/Management.Tests/ManagementKpiReadModelsTests.cs`, `tests/Viaco.Api.Tests/ManagementApiTests.cs`).
 - `T021`: Implemented `AccessGrant` (`src/Modules/Management/Domain/AccessGrant.cs`), `ManagementDbContext` (`Infrastructure/`), onboarding read models + assignment/mentor revocation + access grants (`Application/Onboardings/ManagementOnboardingHandlers.cs`), mapped `/api/v1/management/onboardings`, `/api/v1/journeys/assignments`, `/api/v1/assignments/{id}/mentor`, `/api/v1/management/access-grants` (`ManagementModule.cs`), and TDD tests (`tests/Modules/Management.Tests/OnboardingListDetailApiTests.cs`, `tests/Viaco.Api.Tests/ManagementApiTests.cs`).
+- `T022`: Implemented Angular Onboarding Hub (`web/src/app/features/management/management-hub.component.ts`, `management-hub.service.ts`) with KPI strip (`Aktiv`, `Diese Woche`, `Abschlussquote`), employee table, status filters, right-hand inspector (`Journey-Start`, `Mentor`, `Standort`, 7-step checklist, qualitative progress bars, access grants), `/management` route wiring (`web/src/app/app.routes.ts`), and Vitest specs (`management-hub.component.spec.ts`).
 
 ## KNOWN BLOCKERS / DEMO NOTES
 - Use deterministic Mock/Live adapter toggle (`AiGateway:Mode=Mock|Live`) so client demos run reliably offline or with configured EU/local endpoints.
