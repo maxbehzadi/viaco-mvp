@@ -89,6 +89,7 @@ public class Program
         {
             app.MapOpenApi();
             app.UseCors("LocalWebClient");
+            DemoEnvironmentBootstrapper.SeedDevelopmentDemoAsync(app.Services).GetAwaiter().GetResult();
         }
 
         app.Use(async (context, next) =>

@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DemoSessionStateService } from '../../core/demo/demo-session-state.service';
 import {
   ManagementHubService,
   ManagementMetrics,
@@ -221,6 +222,7 @@ export type OnboardingStatusFilter = 'Alle' | 'Aktiv' | 'Abgeschlossen';
 })
 export class ManagementHubComponent implements OnInit {
   private readonly service = inject(ManagementHubService);
+  private readonly session = inject(DemoSessionStateService);
 
   readonly statusFilters: readonly OnboardingStatusFilter[] = ['Alle', 'Aktiv', 'Abgeschlossen'];
   readonly metrics = signal<ManagementMetrics>({
@@ -256,6 +258,10 @@ export class ManagementHubComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    if (this.session.activePersona().id !== 'michael-gruber') {
+      this.session.selectPersona('michael-gruber');
+    }
+
     this.service.getMetrics().subscribe({
       next: (m) => this.metrics.set(m),
     });

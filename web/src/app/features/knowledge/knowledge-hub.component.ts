@@ -226,6 +226,12 @@ export type InsightStatus = 'NONE' | 'PENDING_CONFIRMATION' | 'CONFIRMED' | 'NEE
               Bestätigen
             </button>
           </div>
+
+          @if (actionError()) {
+            <p class="mt-3 rounded-lg bg-amber-50 p-2 text-[11px] font-medium text-amber-900">
+              {{ actionError() }}
+            </p>
+          }
         </div>
       </aside>
     </div>
@@ -252,6 +258,7 @@ export class KnowledgeHubComponent implements OnDestroy {
   readonly insightDateLabel = signal('Heute');
   readonly insightStatus = signal<InsightStatus>('NONE');
   readonly isEditingInsight = signal(false);
+  readonly actionError = signal<string | null>(null);
 
   readonly activePersonaName = computed(() => this.session.activePersona().name);
   readonly formattedDuration = computed(() => {
@@ -365,6 +372,7 @@ export class KnowledgeHubComponent implements OnDestroy {
   }
 
   confirmInsight(): void {
+    this.actionError.set(null);
     const proposalId = this.currentProposalId();
     if (!proposalId) {
       this.insightStatus.set('CONFIRMED');
@@ -380,8 +388,9 @@ export class KnowledgeHubComponent implements OnDestroy {
           this.isEditingInsight.set(false);
         },
         error: () => {
-          this.insightStatus.set('CONFIRMED');
-          this.isEditingInsight.set(false);
+          this.actionError.set(
+            'Freigabe erfordert SME/Manager-Rolle (z. B. Alex Gruber oder Michael Gruber).',
+          );
         },
       });
   }
